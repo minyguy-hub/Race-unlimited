@@ -3,32 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Luxury City: Gun Shop Edition</title>
+  <title>Luxury City: Gun Shop & Police</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body { margin: 0; overflow: hidden; background: #0f172a; font-family: system-ui, sans-serif; color: #fff; }
     #hud {
       position: fixed; top: 12px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10; gap: 6px;
+      pointer-events: none; z-index: 25; gap: 6px;
     }
     .panel {
-      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(250, 204, 21, 0.55);
-      border-radius: 10px; padding: 6px 11px; backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 10px; padding: 6px 10px; backdrop-filter: blur(6px);
       pointer-events: auto;
     }
-    .big { font-size: 18px; font-weight: 800; color: #facc15; line-height: 1.1; }
-    .sub { font-size: 9px; letter-spacing: 0.8px; color: #cbd5e1; margin-top: 2px; }
+    .big { font-size: 16px; font-weight: 800; color: #facc15; line-height: 1.1; }
+    .sub { font-size: 9px; letter-spacing: 0.7px; color: #cbd5e1; margin-top: 2px; }
     #shopBtn {
       background: linear-gradient(135deg, #22c55e, #16a34a); color: #090d1a;
       border: 2px solid #fff; border-radius: 10px; padding: 8px 12px;
       font-weight: 800; font-size: 12px; cursor: pointer;
+      pointer-events: auto; touch-action: manipulation; flex-shrink: 0;
+      position: relative; z-index: 30;
     }
     #msg {
       position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8;
       padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px;
-      color: #fff; z-index: 12; display: none; text-align: center;
+      color: #fff; z-index: 22; display: none; text-align: center;
     }
     #crosshair {
       position: fixed; top: 50%; left: 50%; width: 14px; height: 14px;
@@ -36,9 +38,9 @@
       border: 2px solid rgba(250, 204, 21, 0.85); border-radius: 50%;
     }
     #overlay, #shopModal {
-      position: fixed; inset: 0; background: rgba(9, 13, 26, 0.9);
+      position: fixed; inset: 0; background: rgba(9, 13, 26, 0.92);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; z-index: 25; padding: 18px;
+      text-align: center; z-index: 40; padding: 18px;
     }
     #shopModal { display: none; }
     .shop-card {
@@ -56,7 +58,7 @@
     .buy-btn {
       padding: 7px 12px; border-radius: 8px; border: none; font-weight: 800;
       font-size: 11px; cursor: pointer; background: #facc15; color: #090d1a;
-      min-width: 78px;
+      min-width: 78px; touch-action: manipulation;
     }
     .buy-btn.equipped { background: #22c55e; color: #090d1a; }
     .buy-btn.owned { background: #38bdf8; color: #090d1a; }
@@ -65,7 +67,7 @@
     .btn {
       padding: 12px 30px; font-size: 17px; font-weight: 700;
       background: linear-gradient(135deg, #facc15, #f59e0b); color: #090d1a;
-      border: none; border-radius: 12px; cursor: pointer;
+      border: none; border-radius: 12px; cursor: pointer; touch-action: manipulation;
     }
     #mobileControls {
       position: fixed; bottom: 14px; left: 14px; right: 14px;
@@ -98,34 +100,34 @@
       <div class="big" id="cashEl">$0</div>
       <div class="sub" id="modeEl">PISTOL • IN CAR</div>
     </div>
-    <button id="shopBtn">🔫 SHOP</button>
+    <button id="shopBtn" type="button">🔫 SHOP</button>
     <div class="panel" style="text-align:right">
       <div class="big" id="hpEl">100 HP</div>
-      <div class="sub" id="koEl">0 TARGETS HIT</div>
+      <div class="sub" id="wantedEl">WANTED: ★0 • KO: 0</div>
     </div>
   </div>
 
   <div id="msg"></div>
   <div id="crosshair"></div>
-  <button id="robBtn">💰 ROB BANK</button>
+  <button id="robBtn" type="button">💰 ROB BANK</button>
 
   <div id="shopModal">
     <div class="shop-card">
       <h1 style="font-size:22px; margin-bottom:4px;">WEAPON SHOP</h1>
       <div class="sub" id="shopCash" style="font-size:12px; color:#22c55e; margin-bottom:12px;">BALANCE: $0</div>
       <div id="gunList"></div>
-      <button class="btn" id="closeShopBtn" style="margin-top:8px; padding:9px 24px; font-size:14px;">CLOSE</button>
+      <button class="btn" id="closeShopBtn" type="button" style="margin-top:8px; padding:9px 24px; font-size:14px;">CLOSE</button>
     </div>
   </div>
 
   <div id="overlay">
-    <h1>LUXURY CITY: GUN SHOP</h1>
+    <h1>LUXURY CITY: POLICE & SHOP</h1>
     <p class="desc">
-      Rob the <strong>Bank (Gold)</strong> and defeat hostile bots to earn cash, then open the <strong>SHOP</strong> to buy next-level guns!<br><br>
+      Police wait to arrest/fight <strong>terrorists</strong>, rob the <strong>Gold Bank</strong>, buy guns in <strong>SHOP</strong>, and you can also <strong>shoot police</strong> if you go rogue!<br><br>
       <strong>PC:</strong> W/S Move • A/D Turn • E Car/Foot • Space Fire • F Rob • B Shop<br>
       <strong>Mobile:</strong> Use the touch buttons on screen
     </p>
-    <button class="btn" id="startBtn">PLAY</button>
+    <button class="btn" id="startBtn" type="button">PLAY</button>
   </div>
 
   <div id="mobileControls">
@@ -353,7 +355,7 @@
       }
     }
 
-    function createHumanoid({ shirtColor, pantsColor, skinColor = 0xf1c27d, hasGun = true }) {
+    function createHumanoid({ shirtColor, pantsColor, hatColor = 0x111827, skinColor = 0xf1c27d, hasGun = true }) {
       const root = new THREE.Group();
       const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.6 });
       const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 });
@@ -368,7 +370,7 @@
       head.position.y = 1.82; head.castShadow = true;
       root.add(head);
 
-      const hair = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.4), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+      const hair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 0.42), new THREE.MeshStandardMaterial({ color: hatColor }));
       hair.position.y = 2.02;
       root.add(hair);
 
@@ -443,25 +445,39 @@
     avatar.visible = false;
     scene.add(avatar);
 
-    const enemies = [];
-    function spawnEnemy(x, z) {
-      const e = createHumanoid({ shirtColor: 0xb91c1c, pantsColor: 0x18181b, skinColor: 0xd2a679, hasGun: true });
-      e.position.set(x, 0, z);
-      scene.add(e);
-      enemies.push({ mesh: e, hp: 3, shootCd: 1 + Math.random() * 2, homeX: x, homeZ: z });
+    // Terrorists (Red)
+    const terrorists = [];
+    function spawnTerrorist(x, z) {
+      const m = createHumanoid({ shirtColor: 0xb91c1c, pantsColor: 0x18181b, hatColor: 0x450a0a, skinColor: 0xd2a679, hasGun: true });
+      m.position.set(x, 0, z);
+      scene.add(m);
+      terrorists.push({ mesh: m, hp: 3, shootCd: 1 + Math.random() * 2, homeX: x, homeZ: z });
     }
-    spawnEnemy(16, -6);
-    spawnEnemy(28, -6);
-    spawnEnemy(22, 4);
-    spawnEnemy(-10, -2);
-    spawnEnemy(0, -34);
+    spawnTerrorist(16, -6);
+    spawnTerrorist(28, -6);
+    spawnTerrorist(22, 4);
+    spawnTerrorist(-10, -2);
+    spawnTerrorist(0, -34);
+
+    // Police Officers waiting to arrest/engage terrorists (and hostile to player if shot / wanted)
+    const policeOfficers = [];
+    function spawnPolice(x, z) {
+      const m = createHumanoid({ shirtColor: 0x2563eb, pantsColor: 0x0f172a, hatColor: 0x1e3a8a, skinColor: 0xf1c27d, hasGun: true });
+      m.position.set(x, 0, z);
+      scene.add(m);
+      policeOfficers.push({ mesh: m, hp: 4, shootCd: 0.9 + Math.random() * 1.4, homeX: x, homeZ: z, alerted: false });
+    }
+    spawnPolice(-22, -9);
+    spawnPolice(-14, -18);
+    spawnPolice(12, -12);
+    spawnPolice(6, -24);
 
     // Weapon Shop Catalog
     const WEAPONS = [
       { id: 'pistol', name: 'Pistol', price: 0, dmg: 1, cd: 0.28, pellets: 1, spread: 0, speed: 56, color: 0xfacc15, gunHex: 0x0f172a, scaleZ: 1.0, desc: 'Standard sidearm • 1 dmg' },
       { id: 'smg', name: 'SMG', price: 10000, dmg: 1, cd: 0.11, pellets: 1, spread: 0.06, speed: 60, color: 0x38bdf8, gunHex: 0x334155, scaleZ: 1.35, desc: 'Rapid-fire burst • 1 dmg' },
       { id: 'shotgun', name: 'Shotgun', price: 30000, dmg: 2, cd: 0.55, pellets: 3, spread: 0.14, speed: 52, color: 0xf97316, gunHex: 0x78350f, scaleZ: 1.65, desc: '3-pellet spread • 2 dmg each' },
-      { id: 'ar', name: 'Assault Rifle', price: 60000, dmg: 3, cd: 0.18, pellets: 1, spread: 0.02, speed: 78, color: 0x22c55e, gunHex: 0x166534, scaleZ: 1.85, desc: 'One-shots enemies • 3 dmg' },
+      { id: 'ar', name: 'Assault Rifle', price: 60000, dmg: 3, cd: 0.18, pellets: 1, spread: 0.02, speed: 78, color: 0x22c55e, gunHex: 0x166534, scaleZ: 1.85, desc: 'One-shots targets • 3 dmg' },
       { id: 'plasma', name: 'Plasma Minigun', price: 120000, dmg: 3, cd: 0.07, pellets: 1, spread: 0.04, speed: 88, color: 0xa855f7, gunHex: 0x581c87, scaleZ: 2.15, desc: 'Ultra-fast plasma • 3 dmg' }
     ];
     let ownedWeapons = new Set(['pistol']);
@@ -473,24 +489,24 @@
 
     const bullets = [];
     const bulletGeo = new THREE.SphereGeometry(0.18, 6, 6);
-    const eBulletMat = new THREE.MeshBasicMaterial({ color: 0xf87171 });
+    const tBulletMat = new THREE.MeshBasicMaterial({ color: 0xf87171 });
+    const pBulletMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
 
-    function shoot(fromPos, dirY, isPlayer) {
-      if (isPlayer) {
+    function shoot(fromPos, dirY, faction) {
+      if (faction === 'player') {
         const w = currentWeapon;
         const mat = new THREE.MeshBasicMaterial({ color: w.color });
         for (let p = 0; p < w.pellets; p++) {
           const offset = (p - (w.pellets - 1) / 2) * w.spread;
           const b = new THREE.Mesh(bulletGeo, mat);
-          b.position.copy(fromPos);
-          b.position.y = 1.45;
+          b.position.copy(fromPos); b.position.y = 1.45;
           scene.add(b);
           bullets.push({
             mesh: b,
             vx: -Math.sin(dirY + offset) * w.speed,
             vz: -Math.cos(dirY + offset) * w.speed,
             life: 1.8,
-            isPlayer: true,
+            faction: 'player',
             dmg: w.dmg
           });
         }
@@ -499,16 +515,15 @@
         muzzleLight.intensity = 7;
         flashTimer = 0.06;
       } else {
-        const b = new THREE.Mesh(bulletGeo, eBulletMat);
-        b.position.copy(fromPos);
-        b.position.y = 1.45;
+        const b = new THREE.Mesh(bulletGeo, faction === 'police' ? pBulletMat : tBulletMat);
+        b.position.copy(fromPos); b.position.y = 1.45;
         scene.add(b);
         bullets.push({
           mesh: b,
           vx: -Math.sin(dirY) * 26,
           vz: -Math.cos(dirY) * 26,
           life: 1.8,
-          isPlayer: false,
+          faction,
           dmg: 1
         });
       }
@@ -537,6 +552,7 @@
     let cash = 0;
     let health = 100;
     let koCount = 0;
+    let wanted = 0;
     let robCooldown = 0;
     let fireCooldown = 0;
     const keys = {};
@@ -544,7 +560,7 @@
     const cashEl = document.getElementById('cashEl');
     const modeEl = document.getElementById('modeEl');
     const hpEl = document.getElementById('hpEl');
-    const koEl = document.getElementById('koEl');
+    const wantedEl = document.getElementById('wantedEl');
     const msgEl = document.getElementById('msg');
     const robBtn = document.getElementById('robBtn');
     const toggleCarBtn = document.getElementById('toggleCarBtn');
@@ -560,6 +576,10 @@
       msgTimer = 2.6;
     }
 
+    function updateStatusHUD() {
+      wantedEl.textContent = `WANTED: ★${wanted} • KO: ${koCount}`;
+    }
+
     function renderShop() {
       shopCash.textContent = `BALANCE: $${cash.toLocaleString()}`;
       gunList.innerHTML = '';
@@ -573,7 +593,7 @@
             <h3>${w.name}</h3>
             <p>${w.desc}</p>
           </div>
-          <button class="buy-btn ${equipped ? 'equipped' : owned ? 'owned' : ''}">
+          <button class="buy-btn ${equipped ? 'equipped' : owned ? 'owned' : ''}" type="button">
             ${equipped ? 'EQUIPPED' : owned ? 'EQUIP' : '$' + w.price.toLocaleString()}
           </button>
         `;
@@ -600,10 +620,15 @@
       }
     }
 
-    document.getElementById('shopBtn').addEventListener('click', () => {
+    const shopBtn = document.getElementById('shopBtn');
+    function openShop(e) {
+      if (e) e.preventDefault();
       renderShop();
       shopModal.style.display = 'flex';
-    });
+    }
+    shopBtn.addEventListener('click', openShop);
+    shopBtn.addEventListener('touchend', openShop, { passive: false });
+
     document.getElementById('closeShopBtn').addEventListener('click', () => {
       shopModal.style.display = 'none';
     });
@@ -636,22 +661,24 @@
       }
       cash += 50000;
       robCooldown = 18;
+      wanted = Math.min(5, wanted + 1);
+      updateStatusHUD();
       cashEl.textContent = '$' + cash.toLocaleString();
-      showMsg('💰 BANK ROBBED! +$50,000');
+      showMsg('💰 BANK ROBBED! +$50,000 • Police alerted!');
     }
 
     function fireAction() {
-      if (!running || fireCooldown > 0) return;
+      if (!running || fireCooldown > 0 || shopModal.style.display === 'flex') return;
       fireCooldown = currentWeapon.cd;
       const src = inCar ? playerCar.position : avatar.position;
       const ang = inCar ? carHeading : footHeading;
-      shoot(src, ang, true);
+      shoot(src, ang, 'player');
     }
 
     document.getElementById('startBtn').addEventListener('click', () => {
       running = true;
       overlay.style.display = 'none';
-      showMsg('Rob the Gold Bank → Buy guns in SHOP!');
+      showMsg('Police patrol the bank • Shoot terrorists or police!');
     });
     toggleCarBtn.addEventListener('click', toggleCar);
     robBtn.addEventListener('click', robBank);
@@ -665,7 +692,7 @@
       if (e.code === 'KeyF' && robBtn.style.display === 'block') robBank();
       if (e.code === 'KeyB') {
         if (shopModal.style.display === 'flex') shopModal.style.display = 'none';
-        else { renderShop(); shopModal.style.display = 'flex'; }
+        else openShop();
       }
     });
     window.addEventListener('keyup', e => keys[e.code] = false);
@@ -756,26 +783,78 @@
         const distBank = Math.hypot(pPos.x - BANK_POS.x, pPos.z - (BANK_POS.z + 12.5));
         robBtn.style.display = distBank < 6 ? 'block' : 'none';
 
-        for (const e of enemies) {
-          const d = e.mesh.position.distanceTo(pPos);
-          if (d < 34) {
-            const ang = Math.atan2(e.mesh.position.x - pPos.x, e.mesh.position.z - pPos.z);
-            e.mesh.rotation.y = ang;
-            animateLegs(e.mesh, d > 12, dt);
-            if (d > 12) {
-              e.mesh.position.x -= Math.sin(ang) * 2.8 * dt;
-              e.mesh.position.z -= Math.cos(ang) * 2.8 * dt;
+        // Terrorists AI (fight player or nearby police)
+        for (const t of terrorists) {
+          let targetPos = null;
+          const dPlayer = t.mesh.position.distanceTo(pPos);
+          if (dPlayer < 34) targetPos = pPos;
+          for (const po of policeOfficers) {
+            const dPo = t.mesh.position.distanceTo(po.mesh.position);
+            if (dPo < 28 && (!targetPos || dPo < dPlayer)) targetPos = po.mesh.position;
+          }
+          if (targetPos) {
+            const d = t.mesh.position.distanceTo(targetPos);
+            const ang = Math.atan2(t.mesh.position.x - targetPos.x, t.mesh.position.z - targetPos.z);
+            t.mesh.rotation.y = ang;
+            animateLegs(t.mesh, d > 11, dt);
+            if (d > 11) {
+              t.mesh.position.x -= Math.sin(ang) * 2.6 * dt;
+              t.mesh.position.z -= Math.cos(ang) * 2.6 * dt;
             }
-            e.shootCd -= dt;
-            if (e.shootCd <= 0) {
-              shoot(e.mesh.position, ang, false);
-              e.shootCd = 2.0 + Math.random() * 1.4;
+            t.shootCd -= dt;
+            if (t.shootCd <= 0) {
+              shoot(t.mesh.position, ang, 'terrorist');
+              t.shootCd = 2.0 + Math.random() * 1.4;
             }
           } else {
-            animateLegs(e.mesh, false, dt);
+            animateLegs(t.mesh, false, dt);
           }
         }
 
+        // Police Officers AI (wait/patrol, shoot terrorists to arrest them, and shoot player if alerted/wanted)
+        for (const po of policeOfficers) {
+          let nearestTerror = null;
+          let nearestDist = 34;
+          for (const t of terrorists) {
+            const d = po.mesh.position.distanceTo(t.mesh.position);
+            if (d < nearestDist) { nearestDist = d; nearestTerror = t; }
+          }
+
+          const dPlayer = po.mesh.position.distanceTo(pPos);
+          const hostileToPlayer = (po.alerted || wanted > 0) && dPlayer < 34;
+
+          if (nearestTerror) {
+            const ang = Math.atan2(po.mesh.position.x - nearestTerror.mesh.position.x, po.mesh.position.z - nearestTerror.mesh.position.z);
+            po.mesh.rotation.y = ang;
+            animateLegs(po.mesh, nearestDist > 10, dt);
+            if (nearestDist > 10) {
+              po.mesh.position.x -= Math.sin(ang) * 3.0 * dt;
+              po.mesh.position.z -= Math.cos(ang) * 3.0 * dt;
+            }
+            po.shootCd -= dt;
+            if (po.shootCd <= 0) {
+              shoot(po.mesh.position, ang, 'police');
+              po.shootCd = 1.6 + Math.random() * 1.1;
+            }
+          } else if (hostileToPlayer) {
+            const ang = Math.atan2(po.mesh.position.x - pPos.x, po.mesh.position.z - pPos.z);
+            po.mesh.rotation.y = ang;
+            animateLegs(po.mesh, dPlayer > 11, dt);
+            if (dPlayer > 11) {
+              po.mesh.position.x -= Math.sin(ang) * 3.2 * dt;
+              po.mesh.position.z -= Math.cos(ang) * 3.2 * dt;
+            }
+            po.shootCd -= dt;
+            if (po.shootCd <= 0) {
+              shoot(po.mesh.position, ang, 'police');
+              po.shootCd = 1.5 + Math.random() * 1.0;
+            }
+          } else {
+            animateLegs(po.mesh, false, dt);
+          }
+        }
+
+        // Bullets
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           b.mesh.position.x += b.vx * dt;
@@ -783,38 +862,86 @@
           b.life -= dt;
 
           let remove = b.life <= 0 || hitsBuilding(b.mesh.position.x, b.mesh.position.z, 1.2);
-          if (b.isPlayer && !remove) {
-            for (const e of enemies) {
-              if (e.mesh.position.distanceTo(b.mesh.position) < 1.8) {
-                e.hp -= b.dmg;
+
+          if (!remove && b.faction === 'player') {
+            for (const t of terrorists) {
+              if (t.mesh.position.distanceTo(b.mesh.position) < 1.8) {
+                t.hp -= b.dmg;
                 remove = true;
-                if (e.hp <= 0) {
-                  koCount++;
-                  cash += 2500;
-                  koEl.textContent = `${koCount} TARGETS HIT`;
+                if (t.hp <= 0) {
+                  koCount++; cash += 2500;
                   cashEl.textContent = '$' + cash.toLocaleString();
-                  showMsg('Target down! +$2,500');
-                  e.hp = 3;
-                  e.mesh.position.set(e.homeX + (Math.random() - 0.5) * 16, 0, e.homeZ + (Math.random() - 0.5) * 16);
+                  updateStatusHUD();
+                  showMsg('Terrorist down! +$2,500');
+                  t.hp = 3;
+                  t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
                 }
                 break;
               }
             }
-          } else if (!b.isPlayer && !remove) {
-            if (pPos.distanceTo(b.mesh.position) < 1.8) {
+            if (!remove) {
+              for (const po of policeOfficers) {
+                if (po.mesh.position.distanceTo(b.mesh.position) < 1.8) {
+                  po.hp -= b.dmg;
+                  po.alerted = true;
+                  wanted = Math.min(5, wanted + 1);
+                  updateStatusHUD();
+                  remove = true;
+                  if (po.hp <= 0) {
+                    koCount++; cash += 1500;
+                    cashEl.textContent = '$' + cash.toLocaleString();
+                    updateStatusHUD();
+                    showMsg('Officer down! +$1,500 • ★WANTED');
+                    po.hp = 4; po.alerted = false;
+                    po.mesh.position.set(po.homeX + (Math.random() - 0.5) * 12, 0, po.homeZ + (Math.random() - 0.5) * 12);
+                  }
+                  break;
+                }
+              }
+            }
+          } else if (!remove && b.faction === 'police') {
+            for (const t of terrorists) {
+              if (t.mesh.position.distanceTo(b.mesh.position) < 1.7) {
+                t.hp -= 1; remove = true;
+                if (t.hp <= 0) {
+                  t.hp = 3;
+                  t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
+                }
+                break;
+              }
+            }
+            if (!remove && pPos.distanceTo(b.mesh.position) < 1.8) {
               health = Math.max(0, health - 5);
               hpEl.textContent = `${health} HP`;
               remove = true;
-              if (health <= 0) {
-                health = 100;
-                hpEl.textContent = '100 HP';
-                playerCar.position.set(0, 0, 0);
-                inCar = true;
-                avatar.visible = false;
-                toggleCarBtn.textContent = 'FOOT';
-                showMsg('Respawned at city center!');
+            }
+          } else if (!remove && b.faction === 'terrorist') {
+            for (const po of policeOfficers) {
+              if (po.mesh.position.distanceTo(b.mesh.position) < 1.7) {
+                po.hp -= 1; remove = true;
+                if (po.hp <= 0) {
+                  po.hp = 4; po.alerted = false;
+                  po.mesh.position.set(po.homeX + (Math.random() - 0.5) * 12, 0, po.homeZ + (Math.random() - 0.5) * 12);
+                }
+                break;
               }
             }
+            if (!remove && pPos.distanceTo(b.mesh.position) < 1.8) {
+              health = Math.max(0, health - 5);
+              hpEl.textContent = `${health} HP`;
+              remove = true;
+            }
+          }
+
+          if (health <= 0) {
+            health = 100; wanted = 0;
+            hpEl.textContent = '100 HP';
+            updateStatusHUD();
+            playerCar.position.set(0, 0, 0);
+            inCar = true; avatar.visible = false;
+            toggleCarBtn.textContent = 'FOOT';
+            policeOfficers.forEach(po => po.alerted = false);
+            showMsg('Respawned at city center!');
           }
 
           if (remove) {
