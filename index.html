@@ -3,25 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Luxury City: Realistic Action</title>
+  <title>Luxury City: Gun Shop Edition</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body { margin: 0; overflow: hidden; background: #0f172a; font-family: system-ui, sans-serif; color: #fff; }
     #hud {
       position: fixed; top: 12px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10; gap: 8px;
+      pointer-events: none; z-index: 10; gap: 6px;
     }
     .panel {
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(250, 204, 21, 0.55);
-      border-radius: 10px; padding: 7px 12px; backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 10px; padding: 6px 11px; backdrop-filter: blur(6px);
+      pointer-events: auto;
     }
-    .big { font-size: 20px; font-weight: 800; color: #facc15; line-height: 1.1; }
-    .sub { font-size: 10px; letter-spacing: 1px; color: #cbd5e1; margin-top: 2px; }
+    .big { font-size: 18px; font-weight: 800; color: #facc15; line-height: 1.1; }
+    .sub { font-size: 9px; letter-spacing: 0.8px; color: #cbd5e1; margin-top: 2px; }
+    #shopBtn {
+      background: linear-gradient(135deg, #22c55e, #16a34a); color: #090d1a;
+      border: 2px solid #fff; border-radius: 10px; padding: 8px 12px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
     #msg {
       position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8;
-      padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px;
       color: #fff; z-index: 12; display: none; text-align: center;
     }
     #crosshair {
@@ -29,15 +35,35 @@
       transform: translate(-50%, -50%); pointer-events: none; z-index: 9;
       border: 2px solid rgba(250, 204, 21, 0.85); border-radius: 50%;
     }
-    #overlay {
-      position: fixed; inset: 0; background: rgba(9, 13, 26, 0.88);
+    #overlay, #shopModal {
+      position: fixed; inset: 0; background: rgba(9, 13, 26, 0.9);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; z-index: 20; padding: 20px;
+      text-align: center; z-index: 25; padding: 18px;
     }
-    h1 { margin: 0 0 8px; color: #facc15; font-size: 30px; letter-spacing: 1px; }
-    p { margin: 0 0 18px; color: #cbd5e1; max-width: 420px; line-height: 1.5; font-size: 14px; }
+    #shopModal { display: none; }
+    .shop-card {
+      background: #1e293b; border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 14px; padding: 16px; width: 100%; max-width: 380px;
+      max-height: 82vh; overflow-y: auto;
+    }
+    .gun-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid #334155;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; text-align: left;
+    }
+    .gun-item h3 { margin: 0; font-size: 14px; color: #facc15; }
+    .gun-item p { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; }
+    .buy-btn {
+      padding: 7px 12px; border-radius: 8px; border: none; font-weight: 800;
+      font-size: 11px; cursor: pointer; background: #facc15; color: #090d1a;
+      min-width: 78px;
+    }
+    .buy-btn.equipped { background: #22c55e; color: #090d1a; }
+    .buy-btn.owned { background: #38bdf8; color: #090d1a; }
+    h1 { margin: 0 0 8px; color: #facc15; font-size: 28px; letter-spacing: 1px; }
+    .desc { margin: 0 0 18px; color: #cbd5e1; max-width: 420px; line-height: 1.5; font-size: 14px; }
     .btn {
-      padding: 13px 32px; font-size: 18px; font-weight: 700;
+      padding: 12px 30px; font-size: 17px; font-weight: 700;
       background: linear-gradient(135deg, #facc15, #f59e0b); color: #090d1a;
       border: none; border-radius: 12px; cursor: pointer;
     }
@@ -70,15 +96,12 @@
   <div id="hud">
     <div class="panel">
       <div class="big" id="cashEl">$0</div>
-      <div class="sub" id="modeEl">IN CAR • 0 KM/H</div>
+      <div class="sub" id="modeEl">PISTOL • IN CAR</div>
     </div>
-    <div class="panel" style="text-align:center">
-      <div class="big" id="hpEl">100</div>
-      <div class="sub">HEALTH</div>
-    </div>
+    <button id="shopBtn">🔫 SHOP</button>
     <div class="panel" style="text-align:right">
-      <div class="big" id="koEl">0</div>
-      <div class="sub">TARGETS HIT</div>
+      <div class="big" id="hpEl">100 HP</div>
+      <div class="sub" id="koEl">0 TARGETS HIT</div>
     </div>
   </div>
 
@@ -86,11 +109,20 @@
   <div id="crosshair"></div>
   <button id="robBtn">💰 ROB BANK</button>
 
+  <div id="shopModal">
+    <div class="shop-card">
+      <h1 style="font-size:22px; margin-bottom:4px;">WEAPON SHOP</h1>
+      <div class="sub" id="shopCash" style="font-size:12px; color:#22c55e; margin-bottom:12px;">BALANCE: $0</div>
+      <div id="gunList"></div>
+      <button class="btn" id="closeShopBtn" style="margin-top:8px; padding:9px 24px; font-size:14px;">CLOSE</button>
+    </div>
+  </div>
+
   <div id="overlay">
-    <h1>LUXURY CITY: REALISTIC</h1>
-    <p>
-      Full 3D shadows, window-lit skyscrapers, articulated characters with legs & hands, Police Station (Blue), and Bank (Gold).<br><br>
-      <strong>PC:</strong> W/S Move • A/D Turn • E Car/Foot • Space Fire • F Rob Bank<br>
+    <h1>LUXURY CITY: GUN SHOP</h1>
+    <p class="desc">
+      Rob the <strong>Bank (Gold)</strong> and defeat hostile bots to earn cash, then open the <strong>SHOP</strong> to buy next-level guns!<br><br>
+      <strong>PC:</strong> W/S Move • A/D Turn • E Car/Foot • Space Fire • F Rob • B Shop<br>
       <strong>Mobile:</strong> Use the touch buttons on screen
     </p>
     <button class="btn" id="startBtn">PLAY</button>
@@ -130,7 +162,6 @@
     renderer.toneMappingExposure = 1.15;
     document.body.appendChild(renderer.domElement);
 
-    // Realistic Hemisphere + Sun Directional Light with Shadows
     const hemi = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.9);
     scene.add(hemi);
 
@@ -139,8 +170,6 @@
     sun.castShadow = true;
     sun.shadow.mapSize.width = 1024;
     sun.shadow.mapSize.height = 1024;
-    sun.shadow.camera.near = 10;
-    sun.shadow.camera.far = 260;
     const sBound = 90;
     sun.shadow.camera.left = -sBound;
     sun.shadow.camera.right = sBound;
@@ -148,7 +177,6 @@
     sun.shadow.camera.bottom = -sBound;
     scene.add(sun);
 
-    // Procedural Building Window Texture
     function createWindowTexture(baseHex, litHex) {
       const canvas = document.createElement('canvas');
       canvas.width = 256;
@@ -158,8 +186,7 @@
       ctx.fillRect(0, 0, 256, 256);
       for (let y = 10; y < 248; y += 22) {
         for (let x = 10; x < 248; x += 18) {
-          const lit = Math.random() > 0.38;
-          ctx.fillStyle = lit ? litHex : '#0f172a';
+          ctx.fillStyle = Math.random() > 0.38 ? litHex : '#0f172a';
           ctx.fillRect(x, y, 12, 14);
         }
       }
@@ -181,7 +208,6 @@
     const ROAD_W = 14;
     const colliders = [];
 
-    // Ground & Road Grid
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(CITY_RADIUS * 2.4, CITY_RADIUS * 2.4),
       new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92 })
@@ -221,7 +247,6 @@
       }
     }
 
-    // Landmarks
     const POLICE_POS = { x: -22, z: -22 };
     const BANK_POS = { x: 22, z: -22 };
     let sirenRed, sirenBlue;
@@ -231,7 +256,6 @@
         const cx = (gx + 0.5) * BLOCK;
         const cz = (gz + 0.5) * BLOCK;
 
-        // Sidewalk curb
         const sw = new THREE.Mesh(
           new THREE.BoxGeometry(27, 0.25, 27),
           new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
@@ -329,7 +353,6 @@
       }
     }
 
-    // Articulated Realistic Humanoid Builder (Legs, Feet, Arms, Hands, Torso, Head, Gun)
     function createHumanoid({ shirtColor, pantsColor, skinColor = 0xf1c27d, hasGun = true }) {
       const root = new THREE.Group();
       const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.6 });
@@ -337,68 +360,42 @@
       const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.85 });
       const shoeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
 
-      // Torso
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.3), shirtMat);
-      torso.position.y = 1.24;
-      torso.castShadow = true;
+      torso.position.y = 1.24; torso.castShadow = true;
       root.add(torso);
 
-      // Head & Hair/Cap
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), skinMat);
-      head.position.y = 1.82;
-      head.castShadow = true;
+      head.position.y = 1.82; head.castShadow = true;
       root.add(head);
 
       const hair = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.4), new THREE.MeshStandardMaterial({ color: 0x111827 }));
       hair.position.y = 2.02;
       root.add(hair);
 
-      // Left Leg Pivot
-      const leftLeg = new THREE.Group();
-      leftLeg.position.set(-0.15, 0.88, 0);
-      const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), pantsMat);
-      lThigh.position.y = -0.39;
-      lThigh.castShadow = true;
-      const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), shoeMat);
-      lShoe.position.set(0, -0.82, -0.05);
-      leftLeg.add(lThigh, lShoe);
-      root.add(leftLeg);
+      const leftLeg = new THREE.Group(); leftLeg.position.set(-0.15, 0.88, 0);
+      const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), pantsMat); lThigh.position.y = -0.39; lThigh.castShadow = true;
+      const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), shoeMat); lShoe.position.set(0, -0.82, -0.05);
+      leftLeg.add(lThigh, lShoe); root.add(leftLeg);
 
-      // Right Leg Pivot
-      const rightLeg = new THREE.Group();
-      rightLeg.position.set(0.15, 0.88, 0);
-      const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), pantsMat);
-      rThigh.position.y = -0.39;
-      rThigh.castShadow = true;
-      const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), shoeMat);
-      rShoe.position.set(0, -0.82, -0.05);
-      rightLeg.add(rThigh, rShoe);
-      root.add(rightLeg);
+      const rightLeg = new THREE.Group(); rightLeg.position.set(0.15, 0.88, 0);
+      const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), pantsMat); rThigh.position.y = -0.39; rThigh.castShadow = true;
+      const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), shoeMat); rShoe.position.set(0, -0.82, -0.05);
+      rightLeg.add(rThigh, rShoe); root.add(rightLeg);
 
-      // Left Arm Pivot
-      const leftArm = new THREE.Group();
-      leftArm.position.set(-0.38, 1.54, 0);
-      const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.62, 0.17), shirtMat);
-      lSleeve.position.y = -0.31;
-      lSleeve.castShadow = true;
-      const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), skinMat);
-      lHand.position.y = -0.66;
-      leftArm.add(lSleeve, lHand);
-      root.add(leftArm);
+      const leftArm = new THREE.Group(); leftArm.position.set(-0.38, 1.54, 0);
+      const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.62, 0.17), shirtMat); lSleeve.position.y = -0.31; lSleeve.castShadow = true;
+      const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), skinMat); lHand.position.y = -0.66;
+      leftArm.add(lSleeve, lHand); root.add(leftArm);
 
-      // Right Arm Pivot (holds gun forward)
-      const rightArm = new THREE.Group();
-      rightArm.position.set(0.38, 1.54, 0);
-      const rSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.62, 0.17), shirtMat);
-      rSleeve.position.y = -0.31;
-      rSleeve.castShadow = true;
-      const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), skinMat);
-      rHand.position.y = -0.66;
+      const rightArm = new THREE.Group(); rightArm.position.set(0.38, 1.54, 0);
+      const rSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.62, 0.17), shirtMat); rSleeve.position.y = -0.31; rSleeve.castShadow = true;
+      const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), skinMat); rHand.position.y = -0.66;
       rightArm.add(rSleeve, rHand);
 
+      let gunBody = null;
       if (hasGun) {
-        rightArm.rotation.x = Math.PI / 2.15; // raise arm to aim
-        const gunBody = new THREE.Mesh(
+        rightArm.rotation.x = Math.PI / 2.15;
+        gunBody = new THREE.Mesh(
           new THREE.BoxGeometry(0.1, 0.14, 0.56),
           new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 })
         );
@@ -407,53 +404,34 @@
       }
       root.add(rightArm);
 
-      root.userData = { leftLeg, rightLeg, leftArm, rightArm, walkTime: 0 };
+      root.userData = { leftLeg, rightLeg, leftArm, rightArm, gunBody, walkTime: 0 };
       return root;
     }
 
-    // Player Car (Detailed Metallic Sports Car)
     function createCar(bodyColor) {
       const car = new THREE.Group();
       const body = new THREE.Mesh(
         new THREE.BoxGeometry(2.0, 0.65, 4.4),
         new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.8, roughness: 0.18 })
       );
-      body.position.y = 0.58;
-      body.castShadow = true;
-
+      body.position.y = 0.58; body.castShadow = true;
       const cabin = new THREE.Mesh(
         new THREE.BoxGeometry(1.55, 0.52, 2.1),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.95, roughness: 0.08 })
       );
-      cabin.position.set(0, 1.08, -0.2);
-      cabin.castShadow = true;
-
+      cabin.position.set(0, 1.08, -0.2); cabin.castShadow = true;
       const spoiler = new THREE.Mesh(
         new THREE.BoxGeometry(1.9, 0.1, 0.45),
         new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7 })
       );
       spoiler.position.set(0, 1.05, 1.95);
-
-      const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const tlMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-      [-0.65, 0.65].forEach(x => {
-        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.1), hlMat);
-        hl.position.set(x, 0.6, -2.22);
-        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.1), tlMat);
-        tl.position.set(x, 0.65, 2.22);
-        car.add(hl, tl);
-      });
-
       const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.32, 16);
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.8 });
       [[-1.0, -1.3], [1.0, -1.3], [-1.0, 1.3], [1.0, 1.3]].forEach(([x, z]) => {
         const w = new THREE.Mesh(wheelGeo, wheelMat);
-        w.rotation.z = Math.PI / 2;
-        w.position.set(x, 0.36, z);
-        w.castShadow = true;
+        w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); w.castShadow = true;
         car.add(w);
       });
-
       car.add(body, cabin, spoiler);
       return car;
     }
@@ -465,7 +443,6 @@
     avatar.visible = false;
     scene.add(avatar);
 
-    // Enemies with full legs, hands & guns
     const enemies = [];
     function spawnEnemy(x, z) {
       const e = createHumanoid({ shirtColor: 0xb91c1c, pantsColor: 0x18181b, skinColor: 0xd2a679, hasGun: true });
@@ -479,34 +456,62 @@
     spawnEnemy(-10, -2);
     spawnEnemy(0, -34);
 
-    // Bullets + Muzzle Flash Light
-    const muzzleLight = new THREE.PointLight(0xfacc15, 0, 16);
+    // Weapon Shop Catalog
+    const WEAPONS = [
+      { id: 'pistol', name: 'Pistol', price: 0, dmg: 1, cd: 0.28, pellets: 1, spread: 0, speed: 56, color: 0xfacc15, gunHex: 0x0f172a, scaleZ: 1.0, desc: 'Standard sidearm • 1 dmg' },
+      { id: 'smg', name: 'SMG', price: 10000, dmg: 1, cd: 0.11, pellets: 1, spread: 0.06, speed: 60, color: 0x38bdf8, gunHex: 0x334155, scaleZ: 1.35, desc: 'Rapid-fire burst • 1 dmg' },
+      { id: 'shotgun', name: 'Shotgun', price: 30000, dmg: 2, cd: 0.55, pellets: 3, spread: 0.14, speed: 52, color: 0xf97316, gunHex: 0x78350f, scaleZ: 1.65, desc: '3-pellet spread • 2 dmg each' },
+      { id: 'ar', name: 'Assault Rifle', price: 60000, dmg: 3, cd: 0.18, pellets: 1, spread: 0.02, speed: 78, color: 0x22c55e, gunHex: 0x166534, scaleZ: 1.85, desc: 'One-shots enemies • 3 dmg' },
+      { id: 'plasma', name: 'Plasma Minigun', price: 120000, dmg: 3, cd: 0.07, pellets: 1, spread: 0.04, speed: 88, color: 0xa855f7, gunHex: 0x581c87, scaleZ: 2.15, desc: 'Ultra-fast plasma • 3 dmg' }
+    ];
+    let ownedWeapons = new Set(['pistol']);
+    let currentWeapon = WEAPONS[0];
+
+    const muzzleLight = new THREE.PointLight(0xfacc15, 0, 18);
     scene.add(muzzleLight);
     let flashTimer = 0;
 
     const bullets = [];
-    const bulletGeo = new THREE.SphereGeometry(0.16, 6, 6);
-    const pBulletMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const bulletGeo = new THREE.SphereGeometry(0.18, 6, 6);
     const eBulletMat = new THREE.MeshBasicMaterial({ color: 0xf87171 });
 
     function shoot(fromPos, dirY, isPlayer) {
-      const b = new THREE.Mesh(bulletGeo, isPlayer ? pBulletMat : eBulletMat);
-      b.position.copy(fromPos);
-      b.position.y = 1.45;
-      scene.add(b);
       if (isPlayer) {
-        muzzleLight.position.copy(b.position);
-        muzzleLight.intensity = 6;
+        const w = currentWeapon;
+        const mat = new THREE.MeshBasicMaterial({ color: w.color });
+        for (let p = 0; p < w.pellets; p++) {
+          const offset = (p - (w.pellets - 1) / 2) * w.spread;
+          const b = new THREE.Mesh(bulletGeo, mat);
+          b.position.copy(fromPos);
+          b.position.y = 1.45;
+          scene.add(b);
+          bullets.push({
+            mesh: b,
+            vx: -Math.sin(dirY + offset) * w.speed,
+            vz: -Math.cos(dirY + offset) * w.speed,
+            life: 1.8,
+            isPlayer: true,
+            dmg: w.dmg
+          });
+        }
+        muzzleLight.color.setHex(w.color);
+        muzzleLight.position.set(fromPos.x, 1.5, fromPos.z);
+        muzzleLight.intensity = 7;
         flashTimer = 0.06;
+      } else {
+        const b = new THREE.Mesh(bulletGeo, eBulletMat);
+        b.position.copy(fromPos);
+        b.position.y = 1.45;
+        scene.add(b);
+        bullets.push({
+          mesh: b,
+          vx: -Math.sin(dirY) * 26,
+          vz: -Math.cos(dirY) * 26,
+          life: 1.8,
+          isPlayer: false,
+          dmg: 1
+        });
       }
-      const speed = isPlayer ? 58 : 26;
-      bullets.push({
-        mesh: b,
-        vx: -Math.sin(dirY) * speed,
-        vz: -Math.cos(dirY) * speed,
-        life: 1.8,
-        isPlayer
-      });
     }
 
     function animateLegs(human, moving, dt) {
@@ -524,7 +529,6 @@
       }
     }
 
-    // State
     let running = false;
     let inCar = true;
     let carSpeed = 0;
@@ -545,6 +549,9 @@
     const robBtn = document.getElementById('robBtn');
     const toggleCarBtn = document.getElementById('toggleCarBtn');
     const overlay = document.getElementById('overlay');
+    const shopModal = document.getElementById('shopModal');
+    const shopCash = document.getElementById('shopCash');
+    const gunList = document.getElementById('gunList');
 
     let msgTimer = 0;
     function showMsg(text) {
@@ -552,6 +559,54 @@
       msgEl.style.display = 'block';
       msgTimer = 2.6;
     }
+
+    function renderShop() {
+      shopCash.textContent = `BALANCE: $${cash.toLocaleString()}`;
+      gunList.innerHTML = '';
+      for (const w of WEAPONS) {
+        const owned = ownedWeapons.has(w.id);
+        const equipped = currentWeapon.id === w.id;
+        const row = document.createElement('div');
+        row.className = 'gun-item';
+        row.innerHTML = `
+          <div>
+            <h3>${w.name}</h3>
+            <p>${w.desc}</p>
+          </div>
+          <button class="buy-btn ${equipped ? 'equipped' : owned ? 'owned' : ''}">
+            ${equipped ? 'EQUIPPED' : owned ? 'EQUIP' : '$' + w.price.toLocaleString()}
+          </button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          if (owned) {
+            currentWeapon = w;
+          } else if (cash >= w.price) {
+            cash -= w.price;
+            ownedWeapons.add(w.id);
+            currentWeapon = w;
+            cashEl.textContent = '$' + cash.toLocaleString();
+            showMsg(`Unlocked ${w.name}!`);
+          } else {
+            showMsg(`Need $${(w.price - cash).toLocaleString()} more! Rob the bank!`);
+            return;
+          }
+          if (avatar.userData.gunBody) {
+            avatar.userData.gunBody.material.color.setHex(currentWeapon.gunHex);
+            avatar.userData.gunBody.scale.z = currentWeapon.scaleZ;
+          }
+          renderShop();
+        });
+        gunList.appendChild(row);
+      }
+    }
+
+    document.getElementById('shopBtn').addEventListener('click', () => {
+      renderShop();
+      shopModal.style.display = 'flex';
+    });
+    document.getElementById('closeShopBtn').addEventListener('click', () => {
+      shopModal.style.display = 'none';
+    });
 
     function toggleCar() {
       if (inCar) {
@@ -561,7 +616,7 @@
         footHeading = carHeading;
         carSpeed = 0;
         toggleCarBtn.textContent = 'CAR';
-        showMsg('On foot • Gun ready!');
+        showMsg(`On foot • ${currentWeapon.name} ready!`);
       } else {
         if (avatar.position.distanceTo(playerCar.position) < 6) {
           inCar = true;
@@ -587,7 +642,7 @@
 
     function fireAction() {
       if (!running || fireCooldown > 0) return;
-      fireCooldown = 0.22;
+      fireCooldown = currentWeapon.cd;
       const src = inCar ? playerCar.position : avatar.position;
       const ang = inCar ? carHeading : footHeading;
       shoot(src, ang, true);
@@ -596,7 +651,7 @@
     document.getElementById('startBtn').addEventListener('click', () => {
       running = true;
       overlay.style.display = 'none';
-      showMsg('Blue = Police Station • Gold = Bank');
+      showMsg('Rob the Gold Bank → Buy guns in SHOP!');
     });
     toggleCarBtn.addEventListener('click', toggleCar);
     robBtn.addEventListener('click', robBank);
@@ -608,6 +663,10 @@
       if (e.code === 'KeyE') toggleCar();
       if (e.code === 'Space') fireAction();
       if (e.code === 'KeyF' && robBtn.style.display === 'block') robBank();
+      if (e.code === 'KeyB') {
+        if (shopModal.style.display === 'flex') shopModal.style.display = 'none';
+        else { renderShop(); shopModal.style.display = 'flex'; }
+      }
     });
     window.addEventListener('keyup', e => keys[e.code] = false);
 
@@ -646,7 +705,7 @@
         sirenBlue.material.color.setHex(flash ? 0x1e3a8a : 0x38bdf8);
       }
 
-      if (running) {
+      if (running && shopModal.style.display !== 'flex') {
         const fwd = keys['ArrowUp'] || keys['KeyW'];
         const rev = keys['ArrowDown'] || keys['KeyS'];
         const left = keys['ArrowLeft'] || keys['KeyA'];
@@ -673,7 +732,7 @@
           else carSpeed *= -0.25;
 
           playerCar.rotation.y = carHeading;
-          modeEl.textContent = `IN CAR • ${Math.round(Math.abs(carSpeed) * 3.6)} KM/H`;
+          modeEl.textContent = `${currentWeapon.name.toUpperCase()} • ${Math.round(Math.abs(carSpeed) * 3.6)} KM/H`;
 
           camera.position.lerp(new THREE.Vector3(playerCar.position.x + Math.sin(carHeading) * 11, 5.2, playerCar.position.z + Math.cos(carHeading) * 11), Math.min(1, dt * 6));
           camera.lookAt(playerCar.position.x - Math.sin(carHeading) * 8, 1.5, playerCar.position.z - Math.cos(carHeading) * 8);
@@ -687,7 +746,7 @@
           if (!hitsBuilding(avatar.position.x, nz, 0.7)) avatar.position.z = nz;
           avatar.rotation.y = footHeading;
           animateLegs(avatar, Math.abs(move) > 0.1, dt);
-          modeEl.textContent = 'ON FOOT • GUN';
+          modeEl.textContent = `${currentWeapon.name.toUpperCase()} • ON FOOT`;
 
           camera.position.lerp(new THREE.Vector3(avatar.position.x + Math.sin(footHeading) * 6.2, 3.3, avatar.position.z + Math.cos(footHeading) * 6.2), Math.min(1, dt * 7));
           camera.lookAt(avatar.position.x - Math.sin(footHeading) * 8, 1.5, avatar.position.z - Math.cos(footHeading) * 8);
@@ -727,12 +786,12 @@
           if (b.isPlayer && !remove) {
             for (const e of enemies) {
               if (e.mesh.position.distanceTo(b.mesh.position) < 1.8) {
-                e.hp -= 1;
+                e.hp -= b.dmg;
                 remove = true;
                 if (e.hp <= 0) {
                   koCount++;
                   cash += 2500;
-                  koEl.textContent = koCount;
+                  koEl.textContent = `${koCount} TARGETS HIT`;
                   cashEl.textContent = '$' + cash.toLocaleString();
                   showMsg('Target down! +$2,500');
                   e.hp = 3;
@@ -744,11 +803,11 @@
           } else if (!b.isPlayer && !remove) {
             if (pPos.distanceTo(b.mesh.position) < 1.8) {
               health = Math.max(0, health - 5);
-              hpEl.textContent = health;
+              hpEl.textContent = `${health} HP`;
               remove = true;
               if (health <= 0) {
                 health = 100;
-                hpEl.textContent = health;
+                hpEl.textContent = '100 HP';
                 playerCar.position.set(0, 0, 0);
                 inCar = true;
                 avatar.visible = false;
