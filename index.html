@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Luxury City: Gun Shop & Police</title>
+  <title>Luxury City: Zombie Waves Edition</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body { margin: 0; overflow: hidden; background: #0f172a; font-family: system-ui, sans-serif; color: #fff; }
@@ -103,7 +103,7 @@
     <button id="shopBtn" type="button">🔫 SHOP</button>
     <div class="panel" style="text-align:right">
       <div class="big" id="hpEl">100 HP</div>
-      <div class="sub" id="wantedEl">WANTED: ★0 • KO: 0</div>
+      <div class="sub" id="wantedEl">WAVE 1 • ZOMBIES: 0</div>
     </div>
   </div>
 
@@ -121,9 +121,9 @@
   </div>
 
   <div id="overlay">
-    <h1>LUXURY CITY: POLICE & SHOP</h1>
+    <h1>LUXURY CITY: ZOMBIE WAVES</h1>
     <p class="desc">
-      Police wait to arrest/fight <strong>terrorists</strong>, rob the <strong>Gold Bank</strong>, buy guns in <strong>SHOP</strong>, and you can also <strong>shoot police</strong> if you go rogue!<br><br>
+      Survive escalating <strong>Zombie Waves</strong>, rob the <strong>Gold Bank</strong>, upgrade guns in <strong>SHOP</strong>, and battle <strong>terrorists & police</strong> across the city!<br><br>
       <strong>PC:</strong> W/S Move • A/D Turn • E Car/Foot • Space Fire • F Rob • B Shop<br>
       <strong>Mobile:</strong> Use the touch buttons on screen
     </p>
@@ -355,7 +355,7 @@
       }
     }
 
-    function createHumanoid({ shirtColor, pantsColor, hatColor = 0x111827, skinColor = 0xf1c27d, hasGun = true }) {
+    function createHumanoid({ shirtColor, pantsColor, hatColor = 0x111827, skinColor = 0xf1c27d, hasGun = true, isZombie = false }) {
       const root = new THREE.Group();
       const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.6 });
       const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 });
@@ -373,6 +373,15 @@
       const hair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 0.42), new THREE.MeshStandardMaterial({ color: hatColor }));
       hair.position.y = 2.02;
       root.add(hair);
+
+      if (isZombie) {
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.05), eyeMat);
+        eyeL.position.set(-0.09, 1.84, -0.19);
+        const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.05), eyeMat);
+        eyeR.position.set(0.09, 1.84, -0.19);
+        root.add(eyeL, eyeR);
+      }
 
       const leftLeg = new THREE.Group(); leftLeg.position.set(-0.15, 0.88, 0);
       const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), pantsMat); lThigh.position.y = -0.39; lThigh.castShadow = true;
@@ -395,7 +404,10 @@
       rightArm.add(rSleeve, rHand);
 
       let gunBody = null;
-      if (hasGun) {
+      if (isZombie) {
+        leftArm.rotation.x = Math.PI / 2.2;
+        rightArm.rotation.x = Math.PI / 2.2;
+      } else if (hasGun) {
         rightArm.rotation.x = Math.PI / 2.15;
         gunBody = new THREE.Mesh(
           new THREE.BoxGeometry(0.1, 0.14, 0.56),
@@ -406,7 +418,7 @@
       }
       root.add(rightArm);
 
-      root.userData = { leftLeg, rightLeg, leftArm, rightArm, gunBody, walkTime: 0 };
+      root.userData = { leftLeg, rightLeg, leftArm, rightArm, gunBody, walkTime: 0, isZombie };
       return root;
     }
 
@@ -459,7 +471,7 @@
     spawnTerrorist(-10, -2);
     spawnTerrorist(0, -34);
 
-    // Police Officers waiting to arrest/engage terrorists (and hostile to player if shot / wanted)
+    // Police Officers (Blue)
     const policeOfficers = [];
     function spawnPolice(x, z) {
       const m = createHumanoid({ shirtColor: 0x2563eb, pantsColor: 0x0f172a, hatColor: 0x1e3a8a, skinColor: 0xf1c27d, hasGun: true });
@@ -471,6 +483,35 @@
     spawnPolice(-14, -18);
     spawnPolice(12, -12);
     spawnPolice(6, -24);
+
+    // Zombie Waves
+    const zombies = [];
+    let wave = 1;
+    let waveDelay = 0;
+
+    function spawnZombieWave(waveNum) {
+      const count = 4 + waveNum * 2;
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 28 + Math.random() * 18;
+        const pPos = inCar ? playerCar.position : avatar.position;
+        const x = pPos.x + Math.cos(angle) * dist;
+        const z = pPos.z + Math.sin(angle) * dist;
+        const m = createHumanoid({
+          shirtColor: 0x3f6212,
+          pantsColor: 0x27272a,
+          hatColor: 0x14532d,
+          skinColor: 0x65a30d,
+          hasGun: false,
+          isZombie: true
+        });
+        m.position.set(x, 0, z);
+        scene.add(m);
+        zombies.push({ mesh: m, hp: 2 + Math.floor(waveNum / 2), speed: 3.4 + Math.min(3.0, waveNum * 0.25), biteCd: 0 });
+      }
+      updateStatusHUD();
+      showMsg(`🧟 WAVE ${waveNum} INCOMING! (${count} zombies)`);
+    }
 
     // Weapon Shop Catalog
     const WEAPONS = [
@@ -532,15 +573,15 @@
     function animateLegs(human, moving, dt) {
       const u = human.userData;
       if (moving) {
-        u.walkTime += dt * 11;
+        u.walkTime += dt * (u.isZombie ? 8 : 11);
         const swing = Math.sin(u.walkTime) * 0.55;
         u.leftLeg.rotation.x = swing;
         u.rightLeg.rotation.x = -swing;
-        u.leftArm.rotation.x = -swing * 0.6;
+        if (!u.isZombie) u.leftArm.rotation.x = -swing * 0.6;
       } else {
         u.leftLeg.rotation.x *= 0.85;
         u.rightLeg.rotation.x *= 0.85;
-        u.leftArm.rotation.x *= 0.85;
+        if (!u.isZombie) u.leftArm.rotation.x *= 0.85;
       }
     }
 
@@ -573,11 +614,11 @@
     function showMsg(text) {
       msgEl.textContent = text;
       msgEl.style.display = 'block';
-      msgTimer = 2.6;
+      msgTimer = 2.8;
     }
 
     function updateStatusHUD() {
-      wantedEl.textContent = `WANTED: ★${wanted} • KO: ${koCount}`;
+      wantedEl.textContent = `WAVE ${wave} • Z: ${zombies.length} • ★${wanted}`;
     }
 
     function renderShop() {
@@ -678,7 +719,7 @@
     document.getElementById('startBtn').addEventListener('click', () => {
       running = true;
       overlay.style.display = 'none';
-      showMsg('Police patrol the bank • Shoot terrorists or police!');
+      spawnZombieWave(wave);
     });
     toggleCarBtn.addEventListener('click', toggleCar);
     robBtn.addEventListener('click', robBank);
@@ -783,7 +824,41 @@
         const distBank = Math.hypot(pPos.x - BANK_POS.x, pPos.z - (BANK_POS.z + 12.5));
         robBtn.style.display = distBank < 6 ? 'block' : 'none';
 
-        // Terrorists AI (fight player or nearby police)
+        // Next Zombie Wave check
+        if (zombies.length === 0) {
+          if (waveDelay <= 0) {
+            waveDelay = 3.5;
+            wave++;
+            health = 100;
+            cash += 15000;
+            hpEl.textContent = '100 HP';
+            cashEl.textContent = '$' + cash.toLocaleString();
+            showMsg(`✅ Wave cleared! +$15,000 • Wave ${wave} soon...`);
+          } else {
+            waveDelay -= dt;
+            if (waveDelay <= 0) spawnZombieWave(wave);
+          }
+        }
+
+        // Zombie AI
+        for (const z of zombies) {
+          const d = z.mesh.position.distanceTo(pPos);
+          const ang = Math.atan2(z.mesh.position.x - pPos.x, z.mesh.position.z - pPos.z);
+          z.mesh.rotation.y = ang;
+          animateLegs(z.mesh, d > 1.8, dt);
+          if (d > 1.8) {
+            z.mesh.position.x -= Math.sin(ang) * z.speed * dt;
+            z.mesh.position.z -= Math.cos(ang) * z.speed * dt;
+          }
+          if (z.biteCd > 0) z.biteCd -= dt;
+          if (d < 2.3 && z.biteCd <= 0) {
+            health = Math.max(0, health - 8);
+            hpEl.textContent = `${health} HP`;
+            z.biteCd = 1.0;
+          }
+        }
+
+        // Terrorists AI
         for (const t of terrorists) {
           let targetPos = null;
           const dPlayer = t.mesh.position.distanceTo(pPos);
@@ -811,20 +886,24 @@
           }
         }
 
-        // Police Officers AI (wait/patrol, shoot terrorists to arrest them, and shoot player if alerted/wanted)
+        // Police Officers AI
         for (const po of policeOfficers) {
-          let nearestTerror = null;
+          let nearestThreat = null;
           let nearestDist = 34;
+          for (const z of zombies) {
+            const d = po.mesh.position.distanceTo(z.mesh.position);
+            if (d < nearestDist) { nearestDist = d; nearestThreat = z.mesh.position; }
+          }
           for (const t of terrorists) {
             const d = po.mesh.position.distanceTo(t.mesh.position);
-            if (d < nearestDist) { nearestDist = d; nearestTerror = t; }
+            if (d < nearestDist) { nearestDist = d; nearestThreat = t.mesh.position; }
           }
 
           const dPlayer = po.mesh.position.distanceTo(pPos);
           const hostileToPlayer = (po.alerted || wanted > 0) && dPlayer < 34;
 
-          if (nearestTerror) {
-            const ang = Math.atan2(po.mesh.position.x - nearestTerror.mesh.position.x, po.mesh.position.z - nearestTerror.mesh.position.z);
+          if (nearestThreat) {
+            const ang = Math.atan2(po.mesh.position.x - nearestThreat.x, po.mesh.position.z - nearestThreat.z);
             po.mesh.rotation.y = ang;
             animateLegs(po.mesh, nearestDist > 10, dt);
             if (nearestDist > 10) {
@@ -864,19 +943,36 @@
           let remove = b.life <= 0 || hitsBuilding(b.mesh.position.x, b.mesh.position.z, 1.2);
 
           if (!remove && b.faction === 'player') {
-            for (const t of terrorists) {
-              if (t.mesh.position.distanceTo(b.mesh.position) < 1.8) {
-                t.hp -= b.dmg;
+            for (let zi = zombies.length - 1; zi >= 0; zi--) {
+              const z = zombies[zi];
+              if (z.mesh.position.distanceTo(b.mesh.position) < 1.9) {
+                z.hp -= b.dmg;
                 remove = true;
-                if (t.hp <= 0) {
-                  koCount++; cash += 2500;
+                if (z.hp <= 0) {
+                  scene.remove(z.mesh);
+                  zombies.splice(zi, 1);
+                  koCount++; cash += 1000;
                   cashEl.textContent = '$' + cash.toLocaleString();
                   updateStatusHUD();
-                  showMsg('Terrorist down! +$2,500');
-                  t.hp = 3;
-                  t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
                 }
                 break;
+              }
+            }
+            if (!remove) {
+              for (const t of terrorists) {
+                if (t.mesh.position.distanceTo(b.mesh.position) < 1.8) {
+                  t.hp -= b.dmg;
+                  remove = true;
+                  if (t.hp <= 0) {
+                    koCount++; cash += 2500;
+                    cashEl.textContent = '$' + cash.toLocaleString();
+                    updateStatusHUD();
+                    showMsg('Terrorist down! +$2,500');
+                    t.hp = 3;
+                    t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
+                  }
+                  break;
+                }
               }
             }
             if (!remove) {
@@ -900,14 +996,28 @@
               }
             }
           } else if (!remove && b.faction === 'police') {
-            for (const t of terrorists) {
-              if (t.mesh.position.distanceTo(b.mesh.position) < 1.7) {
-                t.hp -= 1; remove = true;
-                if (t.hp <= 0) {
-                  t.hp = 3;
-                  t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
+            for (let zi = zombies.length - 1; zi >= 0; zi--) {
+              const z = zombies[zi];
+              if (z.mesh.position.distanceTo(b.mesh.position) < 1.8) {
+                z.hp -= 1; remove = true;
+                if (z.hp <= 0) {
+                  scene.remove(z.mesh);
+                  zombies.splice(zi, 1);
+                  updateStatusHUD();
                 }
                 break;
+              }
+            }
+            if (!remove) {
+              for (const t of terrorists) {
+                if (t.mesh.position.distanceTo(b.mesh.position) < 1.7) {
+                  t.hp -= 1; remove = true;
+                  if (t.hp <= 0) {
+                    t.hp = 3;
+                    t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
+                  }
+                  break;
+                }
               }
             }
             if (!remove && pPos.distanceTo(b.mesh.position) < 1.8) {
