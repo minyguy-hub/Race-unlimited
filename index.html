@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Infinite Luxury City Racer</title>
+  <title>Luxury City Free-Roam</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body { margin: 0; overflow: hidden; background: #090d1a; font-family: system-ui, sans-serif; color: #fff; }
@@ -24,7 +24,7 @@
       text-align: center; z-index: 20; padding: 20px;
     }
     h1 { margin: 0 0 8px; color: #facc15; font-size: 32px; letter-spacing: 1px; }
-    p { margin: 0 0 18px; color: #cbd5e1; max-width: 380px; }
+    p { margin: 0 0 18px; color: #cbd5e1; max-width: 400px; line-height: 1.5; }
     .btn {
       padding: 13px 32px; font-size: 18px; font-weight: 700;
       background: linear-gradient(135deg, #facc15, #f59e0b); color: #090d1a;
@@ -35,18 +35,24 @@
       display: flex; justify-content: space-between; align-items: flex-end;
       z-index: 15; pointer-events: none;
     }
-    .steer { display: flex; gap: 10px; pointer-events: auto; }
+    .group { display: flex; gap: 10px; pointer-events: auto; align-items: center; }
+    .pedals { display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
     .ctrl {
       width: 62px; height: 62px; border-radius: 14px;
       background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255, 255, 255, 0.35);
       color: #fff; font-size: 22px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
+      touch-action: none;
     }
-    .boost {
-      pointer-events: auto; width: 78px; height: 78px; border-radius: 50%;
-      background: rgba(250, 204, 21, 0.78); border: 3px solid #fff;
-      color: #090d1a; font-weight: 800; font-size: 13px;
-      display: flex; align-items: center; justify-content: center;
+    .ctrl.gas {
+      width: 72px; height: 68px;
+      background: rgba(250, 204, 21, 0.78); color: #090d1a;
+      border-color: #fff; font-size: 13px;
+    }
+    .ctrl.rev {
+      width: 72px; height: 52px;
+      background: rgba(239, 68, 68, 0.72); color: #fff;
+      border-color: #fff; font-size: 12px;
     }
   </style>
 </head>
@@ -58,23 +64,28 @@
       <div class="sub">KM/H</div>
     </div>
     <div class="panel" style="text-align:right">
-      <div class="speed" id="distEl">0 m</div>
-      <div class="sub">DISTANCE</div>
+      <div class="speed" id="coordEl">0, 0</div>
+      <div class="sub">EXPLORE</div>
     </div>
   </div>
 
   <div id="overlay">
-    <h1 id="title">LUXURY CITY RACER</h1>
-    <p id="subtitle">Infinite highway • Elevated metro & railways • Dodge traffic<br>PC: A/D or ◀/▶ to steer • W/SHIFT for Nitro<br>Mobile: Use touch buttons</p>
-    <button class="btn" id="startBtn">DRIVE</button>
+    <h1>LUXURY CITY FREE-ROAM</h1>
+    <p>Drive anywhere across the open city grid.<br>
+      <strong>PC:</strong> W/▲ Forward • S/▼ Reverse • A/D or ◀/▶ Turn • Shift Nitro<br>
+      <strong>Mobile:</strong> Use the touch controls below</p>
+    <button class="btn" id="startBtn">EXPLORE</button>
   </div>
 
   <div id="mobileControls">
-    <div class="steer">
+    <div class="group">
       <div class="ctrl" data-key="ArrowLeft">◀</div>
       <div class="ctrl" data-key="ArrowRight">▶</div>
     </div>
-    <div class="boost" id="boostBtn">NITRO</div>
+    <div class="pedals">
+      <div class="ctrl gas" data-key="ArrowUp">GAS</div>
+      <div class="ctrl rev" data-key="ArrowDown">REV</div>
+    </div>
   </div>
 
   <script type="module">
@@ -82,29 +93,142 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1022);
-    scene.fog = new THREE.FogExp2(0x0b1022, 0.0085);
+    scene.fog = new THREE.FogExp2(0x0b1022, 0.0042);
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 260);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 320);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
     // Lighting
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.75));
-    const sun = new THREE.DirectionalLight(0xfef08a, 1.1);
-    sun.position.set(30, 60, 20);
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.8));
+    const sun = new THREE.DirectionalLight(0xfef08a, 1.15);
+    sun.position.set(60, 120, 40);
     scene.add(sun);
 
-    // Shared materials
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    // Ground & Road Grid
+    const CITY_RADIUS = 240;
+    const BLOCK = 44; // distance between road centers
+    const ROAD_W = 14;
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(CITY_RADIUS * 2.4, CITY_RADIUS * 2.4),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.95 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.05;
+    scene.add(ground);
+
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82 });
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.3 });
-    const viaductMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
-    const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.6 });
+    const glassColors = [0x0ea5e9, 0x6366f1, 0x14b8a6, 0x334155, 0x1e293b, 0x475569];
+    const colliders = [];
+
+    // Build grid of avenues and cross streets
+    for (let g = -4; g <= 4; g++) {
+      const pos = g * BLOCK;
+      // North-South road
+      const ns = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, CITY_RADIUS * 2), roadMat);
+      ns.rotation.x = -Math.PI / 2;
+      ns.position.set(pos, 0, 0);
+      scene.add(ns);
+
+      // East-West road
+      const ew = new THREE.Mesh(new THREE.PlaneGeometry(CITY_RADIUS * 2, ROAD_W), roadMat);
+      ew.rotation.x = -Math.PI / 2;
+      ew.position.set(0, 0.01, pos);
+      scene.add(ew);
+
+      // Center dashes
+      for (let d = -CITY_RADIUS + 10; d < CITY_RADIUS; d += 12) {
+        const dashNS = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 4), lineMat);
+        dashNS.rotation.x = -Math.PI / 2;
+        dashNS.position.set(pos, 0.02, d);
+        scene.add(dashNS);
+
+        const dashEW = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.25), lineMat);
+        dashEW.rotation.x = -Math.PI / 2;
+        dashEW.position.set(d, 0.02, pos);
+        scene.add(dashEW);
+      }
+    }
+
+    // Build skyscrapers inside city blocks + street lamps
+    const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x1f2937 });
     const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    const glassColors = [0x0ea5e9, 0x6366f1, 0x14b8a6, 0x334155, 0x1e293b];
+
+    for (let gx = -4; gx < 4; gx++) {
+      for (let gz = -4; gz < 4; gz++) {
+        const cx = (gx + 0.5) * BLOCK;
+        const cz = (gz + 0.5) * BLOCK;
+
+        const w = 18 + Math.random() * 6;
+        const d = 18 + Math.random() * 6;
+        const h = 16 + Math.random() * 44;
+        const color = glassColors[Math.floor(Math.random() * glassColors.length)];
+
+        const bldg = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.25 })
+        );
+        bldg.position.set(cx, h / 2, cz);
+        scene.add(bldg);
+
+        // Glowing roofline band
+        const band = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.3, 0.6, d + 0.3),
+          new THREE.MeshBasicMaterial({ color: Math.random() > 0.5 ? 0xfacc15 : 0x38bdf8 })
+        );
+        band.position.set(cx, h - 1.5, cz);
+        scene.add(band);
+
+        // Store simple AABB collider for building
+        colliders.push({
+          minX: cx - w / 2 - 1.6,
+          maxX: cx + w / 2 + 1.6,
+          minZ: cz - d / 2 - 1.6,
+          maxZ: cz + d / 2 + 1.6
+        });
+
+        // Corner street lamp
+        const lx = cx - w / 2 - 2.2;
+        const lz = cz - d / 2 - 2.2;
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 6, 6), lampPoleMat);
+        pole.position.set(lx, 3, lz);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), lampBulbMat);
+        bulb.position.set(lx, 6.1, lz);
+        scene.add(pole, bulb);
+      }
+    }
+
+    // Elevated metro line running along x = -BLOCK
+    const viaductMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(5, 1, CITY_RADIUS * 2), viaductMat);
+    deck.position.set(-BLOCK, 10, 0);
+    scene.add(deck);
+    for (let z = -CITY_RADIUS; z <= CITY_RADIUS; z += 44) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 10, 1.4), viaductMat);
+      p.position.set(-BLOCK + 6, 5, z);
+      scene.add(p);
+    }
+
+    const metroTrain = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const car = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 2.8, 11),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.5, roughness: 0.3 })
+      );
+      car.position.z = i * 11.6;
+      const win = new THREE.Mesh(
+        new THREE.BoxGeometry(3.3, 0.9, 9.6),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      win.position.set(0, 0.4, i * 11.6);
+      metroTrain.add(car, win);
+    }
+    metroTrain.position.set(-BLOCK, 12, -160);
+    scene.add(metroTrain);
 
     // Player Car
     function createCar(bodyColor) {
@@ -146,169 +270,40 @@
     const playerCar = createCar(0xfacc15);
     scene.add(playerCar);
 
-    // Infinite City Chunk Generator
-    const CHUNK_LEN = 40;
-    const NUM_CHUNKS = 9;
-    const chunks = [];
-
-    function buildChunk(zStart) {
-      const g = new THREE.Group();
-      g.position.z = zStart;
-
-      const road = new THREE.Mesh(new THREE.PlaneGeometry(18, CHUNK_LEN), roadMat);
-      road.rotation.x = -Math.PI / 2;
-      g.add(road);
-
-      for (let z = -CHUNK_LEN / 2 + 4; z < CHUNK_LEN / 2; z += 8) {
-        [-3, 3].forEach(x => {
-          const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 3.6), lineMat);
-          dash.rotation.x = -Math.PI / 2;
-          dash.position.set(x, 0.02, z);
-          g.add(dash);
-        });
-      }
-
-      [-11.5, 11.5].forEach(x => {
-        const sw = new THREE.Mesh(new THREE.BoxGeometry(5, 0.3, CHUNK_LEN), sidewalkMat);
-        sw.position.set(x, 0.15, 0);
-        g.add(sw);
-      });
-
-      [-0.7, 0.7].forEach(dx => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.18, CHUNK_LEN), railMat);
-        rail.position.set(15.8 + dx, 0.1, 0);
-        g.add(rail);
-      });
-      for (let z = -CHUNK_LEN / 2 + 2; z < CHUNK_LEN / 2; z += 2.5) {
-        const sleeper = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.4), viaductMat);
-        sleeper.position.set(15.8, 0.05, z);
-        g.add(sleeper);
-      }
-
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.9, CHUNK_LEN), viaductMat);
-      deck.position.set(-15.5, 9, 0);
-      g.add(deck);
-      [-1.0, 1.0].forEach(dx => {
-        const mRail = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.18, CHUNK_LEN), railMat);
-        mRail.position.set(-15.5 + dx, 9.55, 0);
-        g.add(mRail);
-      });
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 9, 1.4), viaductMat);
-      pillar.position.set(-15.5, 4.5, 0);
-      g.add(pillar);
-
-      [-10.2, 10.2].forEach(x => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 5.2, 6), lampPoleMat);
-        pole.position.set(x, 2.6, 0);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), lampBulbMat);
-        bulb.position.set(x, 5.3, 0);
-        g.add(pole, bulb);
-      });
-
-      [-26, 26].forEach(sideX => {
-        for (let i = 0; i < 2; i++) {
-          const h = 18 + Math.random() * 34;
-          const w = 10 + Math.random() * 6;
-          const d = 14 + Math.random() * 4;
-          const color = glassColors[Math.floor(Math.random() * glassColors.length)];
-          const bldg = new THREE.Mesh(
-            new THREE.BoxGeometry(w, h, d),
-            new THREE.MeshStandardMaterial({ color, metalness: 0.65, roughness: 0.25 })
-          );
-          const bx = sideX + (sideX < 0 ? -Math.random() * 6 : Math.random() * 6);
-          const bz = -CHUNK_LEN / 4 + i * (CHUNK_LEN / 2);
-          bldg.position.set(bx, h / 2, bz);
-          g.add(bldg);
-
-          const band = new THREE.Mesh(
-            new THREE.BoxGeometry(w + 0.25, 0.45, d + 0.25),
-            new THREE.MeshBasicMaterial({ color: Math.random() > 0.5 ? 0xfacc15 : 0x38bdf8 })
-          );
-          band.position.set(bx, h - 1.5, bz);
-          g.add(band);
-        }
-      });
-
-      scene.add(g);
-      return g;
-    }
-
-    for (let i = 0; i < NUM_CHUNKS; i++) {
-      chunks.push(buildChunk(-i * CHUNK_LEN));
-    }
-
-    // Elevated Metro Train
-    const metroTrain = new THREE.Group();
-    for (let i = 0; i < 4; i++) {
-      const car = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, 2.8, 11),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.5, roughness: 0.3 })
-      );
-      car.position.z = i * 11.6;
-      const win = new THREE.Mesh(
-        new THREE.BoxGeometry(3.3, 0.9, 9.6),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-      );
-      win.position.set(0, 0.4, i * 11.6);
-      metroTrain.add(car, win);
-    }
-    metroTrain.position.set(-15.5, 11.1, -180);
-    scene.add(metroTrain);
-
-    // Traffic Cars
-    const trafficColors = [0xef4444, 0x3b82f6, 0x22c55e, 0xa855f7, 0xffffff];
-    const trafficLanes = [-6, 0, 6];
-    const traffic = [];
-    for (let i = 0; i < 5; i++) {
-      const c = createCar(trafficColors[i % trafficColors.length]);
-      c.position.set(trafficLanes[i % 3], 0, -50 - i * 48);
-      scene.add(c);
-      traffic.push({ mesh: c, speed: 14 + Math.random() * 10 });
-    }
-
+    // State & Controls
     let running = false;
-    let speed = 28;
-    let distance = 0;
-    let carX = 0;
+    let speed = 0;
+    let heading = 0; // radians, 0 = facing -Z
     const keys = {};
 
     const speedEl = document.getElementById('speedEl');
-    const distEl = document.getElementById('distEl');
+    const coordEl = document.getElementById('coordEl');
     const overlay = document.getElementById('overlay');
-    const titleEl = document.getElementById('title');
-    const startBtn = document.getElementById('startBtn');
-
-    function startGame() {
+    document.getElementById('startBtn').addEventListener('click', () => {
       running = true;
-      speed = 32;
-      distance = 0;
-      carX = 0;
-      playerCar.position.set(0, 0, 0);
-      traffic.forEach((t, i) => {
-        t.mesh.position.set(trafficLanes[i % 3], 0, -60 - i * 52);
-      });
       overlay.style.display = 'none';
-    }
+    });
 
-    function crash() {
-      running = false;
-      titleEl.textContent = 'CRASHED!';
-      startBtn.textContent = 'DRIVE AGAIN';
-      overlay.style.display = 'flex';
-    }
-
-    startBtn.addEventListener('click', startGame);
     window.addEventListener('keydown', e => keys[e.code] = true);
     window.addEventListener('keyup', e => keys[e.code] = false);
 
     document.querySelectorAll('.ctrl').forEach(btn => {
       const k = btn.dataset.key;
-      btn.addEventListener('touchstart', e => { e.preventDefault(); keys[k] = true; });
-      btn.addEventListener('touchend', e => { e.preventDefault(); keys[k] = false; });
+      const on = e => { e.preventDefault(); keys[k] = true; };
+      const off = e => { e.preventDefault(); keys[k] = false; };
+      btn.addEventListener('touchstart', on);
+      btn.addEventListener('touchend', off);
+      btn.addEventListener('mousedown', on);
+      btn.addEventListener('mouseup', off);
+      btn.addEventListener('mouseleave', off);
     });
-    const boostBtn = document.getElementById('boostBtn');
-    boostBtn.addEventListener('touchstart', e => { e.preventDefault(); keys['ShiftLeft'] = true; });
-    boostBtn.addEventListener('touchend', e => { e.preventDefault(); keys['ShiftLeft'] = false; });
+
+    function hitsBuilding(x, z) {
+      for (const c of colliders) {
+        if (x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ) return true;
+      }
+      return false;
+    }
 
     const clock = new THREE.Clock();
 
@@ -317,45 +312,69 @@
       const dt = Math.min(clock.getDelta(), 0.05);
 
       if (running) {
-        const boosting = keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyW'] || keys['ArrowUp'];
-        const targetSpeed = boosting ? 68 : 34;
-        speed += (targetSpeed - speed) * Math.min(1, dt * 3);
-        distance += speed * dt;
+        const fwd = keys['ArrowUp'] || keys['KeyW'];
+        const rev = keys['ArrowDown'] || keys['KeyS'];
+        const left = keys['ArrowLeft'] || keys['KeyA'];
+        const right = keys['ArrowRight'] || keys['KeyD'];
+        const boost = keys['ShiftLeft'] || keys['ShiftRight'];
 
-        const steerSpeed = 13 * dt;
-        if (keys['ArrowLeft'] || keys['KeyA']) carX -= steerSpeed;
-        if (keys['ArrowRight'] || keys['KeyD']) carX += steerSpeed;
-        carX = Math.max(-7.5, Math.min(7.5, carX));
-        playerCar.position.x = carX;
-        playerCar.rotation.y = (keys['ArrowLeft'] || keys['KeyA']) ? 0.08 : (keys['ArrowRight'] || keys['KeyD']) ? -0.08 : 0;
+        const maxFwd = boost ? 58 : 34;
+        const maxRev = -16;
 
-        for (const ch of chunks) {
-          ch.position.z += speed * dt;
-          if (ch.position.z > CHUNK_LEN * 1.5) {
-            ch.position.z -= NUM_CHUNKS * CHUNK_LEN;
-          }
+        if (fwd) speed += (boost ? 42 : 26) * dt;
+        else if (rev) speed -= 24 * dt;
+        else speed *= Math.pow(0.25, dt); // smooth coasting friction
+
+        speed = Math.max(maxRev, Math.min(maxFwd, speed));
+
+        // Turn smoothly only when moving (like a real car), reversing flips steering naturally
+        if (Math.abs(speed) > 0.3) {
+          const dir = speed >= 0 ? 1 : -1;
+          const turnRate = 2.2 * Math.min(1, Math.abs(speed) / 8);
+          if (left) heading += turnRate * dir * dt;
+          if (right) heading -= turnRate * dir * dt;
         }
 
-        metroTrain.position.z += (speed + 24) * dt;
-        if (metroTrain.position.z > 80) metroTrain.position.z = -240;
+        const nextX = playerCar.position.x - Math.sin(heading) * speed * dt;
+        const nextZ = playerCar.position.z - Math.cos(heading) * speed * dt;
 
-        for (const t of traffic) {
-          t.mesh.position.z += (speed - t.speed) * dt;
-          if (t.mesh.position.z > 18) {
-            t.mesh.position.z = -220 - Math.random() * 60;
-            t.mesh.position.x = trafficLanes[Math.floor(Math.random() * trafficLanes.length)];
-          }
-          const dx = Math.abs(t.mesh.position.x - playerCar.position.x);
-          const dz = Math.abs(t.mesh.position.z - playerCar.position.z);
-          if (dx < 1.7 && dz < 3.8) crash();
+        if (!hitsBuilding(nextX, playerCar.position.z)) {
+          playerCar.position.x = Math.max(-CITY_RADIUS + 8, Math.min(CITY_RADIUS - 8, nextX));
+        } else {
+          speed *= -0.25;
+        }
+        if (!hitsBuilding(playerCar.position.x, nextZ)) {
+          playerCar.position.z = Math.max(-CITY_RADIUS + 8, Math.min(CITY_RADIUS - 8, nextZ));
+        } else {
+          speed *= -0.25;
         }
 
-        camera.position.set(carX * 0.65, 4.8, 10.5);
-        camera.lookAt(carX * 0.4, 1.4, -18);
+        playerCar.rotation.y = heading;
 
-        speedEl.textContent = Math.round(speed * 3.6);
-        distEl.textContent = Math.floor(distance) + ' m';
+        // Smooth chase camera behind the car
+        const camOffsetX = Math.sin(heading) * 11;
+        const camOffsetZ = Math.cos(heading) * 11;
+        camera.position.lerp(
+          new THREE.Vector3(
+            playerCar.position.x + camOffsetX,
+            5.2,
+            playerCar.position.z + camOffsetZ
+          ),
+          Math.min(1, dt * 6)
+        );
+        camera.lookAt(
+          playerCar.position.x - Math.sin(heading) * 8,
+          1.5,
+          playerCar.position.z - Math.cos(heading) * 8
+        );
+
+        speedEl.textContent = Math.round(Math.abs(speed) * 3.6);
+        coordEl.textContent = `${Math.round(playerCar.position.x)}, ${Math.round(playerCar.position.z)}`;
       }
+
+      // Keep the elevated metro cruising along the avenue
+      metroTrain.position.z += 28 * dt;
+      if (metroTrain.position.z > CITY_RADIUS) metroTrain.position.z = -CITY_RADIUS;
 
       renderer.render(scene, camera);
     }
