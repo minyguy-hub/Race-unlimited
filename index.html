@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Luxury City: Zombie Waves Edition</title>
+  <title>Luxury City: Armor & Fighter Jets</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body { margin: 0; overflow: hidden; background: #0f172a; font-family: system-ui, sans-serif; color: #fff; }
@@ -45,24 +45,28 @@
     #shopModal { display: none; }
     .shop-card {
       background: #1e293b; border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 14px; padding: 16px; width: 100%; max-width: 380px;
-      max-height: 82vh; overflow-y: auto;
+      border-radius: 14px; padding: 16px; width: 100%; max-width: 400px;
+      max-height: 84vh; overflow-y: auto;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #38bdf8;
+      text-align: left; margin: 10px 0 6px; text-transform: uppercase;
     }
     .gun-item {
       display: flex; justify-content: space-between; align-items: center;
       background: rgba(15, 23, 42, 0.75); border: 1px solid #334155;
-      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; text-align: left;
+      border-radius: 10px; padding: 9px 11px; margin-bottom: 7px; text-align: left;
     }
-    .gun-item h3 { margin: 0; font-size: 14px; color: #facc15; }
-    .gun-item p { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; }
+    .gun-item h3 { margin: 0; font-size: 13px; color: #facc15; }
+    .gun-item p { margin: 2px 0 0; font-size: 10px; color: #cbd5e1; }
     .buy-btn {
-      padding: 7px 12px; border-radius: 8px; border: none; font-weight: 800;
-      font-size: 11px; cursor: pointer; background: #facc15; color: #090d1a;
-      min-width: 78px; touch-action: manipulation;
+      padding: 7px 11px; border-radius: 8px; border: none; font-weight: 800;
+      font-size: 10px; cursor: pointer; background: #facc15; color: #090d1a;
+      min-width: 76px; touch-action: manipulation;
     }
     .buy-btn.equipped { background: #22c55e; color: #090d1a; }
     .buy-btn.owned { background: #38bdf8; color: #090d1a; }
-    h1 { margin: 0 0 8px; color: #facc15; font-size: 28px; letter-spacing: 1px; }
+    h1 { margin: 0 0 8px; color: #facc15; font-size: 26px; letter-spacing: 1px; }
     .desc { margin: 0 0 18px; color: #cbd5e1; max-width: 420px; line-height: 1.5; font-size: 14px; }
     .btn {
       padding: 12px 30px; font-size: 17px; font-weight: 700;
@@ -74,18 +78,19 @@
       display: flex; justify-content: space-between; align-items: flex-end;
       z-index: 15; pointer-events: none;
     }
-    .group { display: flex; gap: 8px; pointer-events: auto; align-items: center; }
-    .col { display: flex; flex-direction: column; gap: 8px; pointer-events: auto; align-items: flex-end; }
+    .group { display: flex; gap: 7px; pointer-events: auto; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 7px; pointer-events: auto; align-items: flex-end; }
     .ctrl {
-      width: 58px; height: 58px; border-radius: 14px;
+      width: 56px; height: 56px; border-radius: 14px;
       background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255, 255, 255, 0.35);
-      color: #fff; font-size: 20px; font-weight: 700;
+      color: #fff; font-size: 19px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; touch-action: none;
     }
-    .ctrl.gas { width: 66px; height: 60px; background: rgba(250, 204, 21, 0.85); color: #090d1a; border-color: #fff; font-size: 12px; }
-    .ctrl.rev { width: 66px; height: 48px; background: rgba(239, 68, 68, 0.78); color: #fff; border-color: #fff; font-size: 11px; }
-    .ctrl.fire { width: 66px; height: 58px; border-radius: 50%; background: rgba(239, 68, 68, 0.92); border-color: #fff; font-size: 12px; }
-    .ctrl.action { width: 66px; height: 44px; background: rgba(56, 189, 248, 0.88); color: #090d1a; border-color: #fff; font-size: 11px; }
+    .ctrl.gas { width: 64px; height: 58px; background: rgba(250, 204, 21, 0.85); color: #090d1a; border-color: #fff; font-size: 12px; }
+    .ctrl.rev { width: 64px; height: 46px; background: rgba(239, 68, 68, 0.78); color: #fff; border-color: #fff; font-size: 11px; }
+    .ctrl.fire { width: 62px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.92); border-color: #fff; font-size: 11px; }
+    .ctrl.action { width: 60px; height: 44px; background: rgba(56, 189, 248, 0.88); color: #090d1a; border-color: #fff; font-size: 10px; }
+    .ctrl.jet { width: 60px; height: 44px; background: rgba(168, 85, 247, 0.9); color: #fff; border-color: #fff; font-size: 10px; }
     #robBtn {
       position: fixed; bottom: 138px; left: 50%; transform: translateX(-50%);
       padding: 10px 22px; background: #22c55e; color: #090d1a; font-weight: 800;
@@ -103,7 +108,7 @@
     <button id="shopBtn" type="button">🔫 SHOP</button>
     <div class="panel" style="text-align:right">
       <div class="big" id="hpEl">100 HP</div>
-      <div class="sub" id="wantedEl">WAVE 1 • ZOMBIES: 0</div>
+      <div class="sub" id="wantedEl">WAVE 1 • Z: 0 • ★0</div>
     </div>
   </div>
 
@@ -113,18 +118,18 @@
 
   <div id="shopModal">
     <div class="shop-card">
-      <h1 style="font-size:22px; margin-bottom:4px;">WEAPON SHOP</h1>
-      <div class="sub" id="shopCash" style="font-size:12px; color:#22c55e; margin-bottom:12px;">BALANCE: $0</div>
-      <div id="gunList"></div>
+      <h1 style="font-size:21px; margin-bottom:2px;">CITY SHOP & HANGAR</h1>
+      <div class="sub" id="shopCash" style="font-size:12px; color:#22c55e; margin-bottom:8px;">BALANCE: $0</div>
+      <div id="shopList"></div>
       <button class="btn" id="closeShopBtn" type="button" style="margin-top:8px; padding:9px 24px; font-size:14px;">CLOSE</button>
     </div>
   </div>
 
   <div id="overlay">
-    <h1>LUXURY CITY: ZOMBIE WAVES</h1>
+    <h1>LUXURY CITY: ARMOR & JETS</h1>
     <p class="desc">
-      Survive escalating <strong>Zombie Waves</strong>, rob the <strong>Gold Bank</strong>, upgrade guns in <strong>SHOP</strong>, and battle <strong>terrorists & police</strong> across the city!<br><br>
-      <strong>PC:</strong> W/S Move • A/D Turn • E Car/Foot • Space Fire • F Rob • B Shop<br>
+      Buy <strong>Guns</strong>, <strong>Armor (Head, Body, Legs, Boots)</strong>, and <strong>Airport Fighter Jets</strong> in the same shop! Survive <strong>Zombie Waves</strong>, rob the <strong>Gold Bank</strong>, and battle <strong>terrorists & police</strong>.<br><br>
+      <strong>PC:</strong> W/S Move • A/D Turn • E Car/Foot • J Jet • Space Fire • F Rob • B Shop<br>
       <strong>Mobile:</strong> Use the touch buttons on screen
     </p>
     <button class="btn" id="startBtn" type="button">PLAY</button>
@@ -137,6 +142,7 @@
     </div>
     <div class="col">
       <div class="group">
+        <div class="ctrl jet" id="toggleJetBtn">JET</div>
         <div class="ctrl action" id="toggleCarBtn">FOOT</div>
         <div class="ctrl fire" id="fireBtn">FIRE</div>
       </div>
@@ -152,9 +158,9 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x162238);
-    scene.fog = new THREE.FogExp2(0x162238, 0.0038);
+    scene.fog = new THREE.FogExp2(0x162238, 0.0032);
 
-    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 350);
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 450);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -172,20 +178,16 @@
     sun.castShadow = true;
     sun.shadow.mapSize.width = 1024;
     sun.shadow.mapSize.height = 1024;
-    const sBound = 90;
-    sun.shadow.camera.left = -sBound;
-    sun.shadow.camera.right = sBound;
-    sun.shadow.camera.top = sBound;
-    sun.shadow.camera.bottom = -sBound;
+    const sBound = 100;
+    sun.shadow.camera.left = -sBound; sun.shadow.camera.right = sBound;
+    sun.shadow.camera.top = sBound; sun.shadow.camera.bottom = -sBound;
     scene.add(sun);
 
     function createWindowTexture(baseHex, litHex) {
       const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
+      canvas.width = 256; canvas.height = 256;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = baseHex;
-      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
       for (let y = 10; y < 248; y += 22) {
         for (let x = 10; x < 248; x += 18) {
           ctx.fillStyle = Math.random() > 0.38 ? litHex : '#0f172a';
@@ -193,8 +195,7 @@
         }
       }
       const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
       return tex;
     }
 
@@ -205,18 +206,16 @@
       new THREE.MeshStandardMaterial({ map: createWindowTexture('#1f2937', '#a5f3fc'), roughness: 0.35, metalness: 0.5 })
     ];
 
-    const CITY_RADIUS = 200;
+    const CITY_RADIUS = 240;
     const BLOCK = 44;
     const ROAD_W = 14;
     const colliders = [];
 
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(CITY_RADIUS * 2.4, CITY_RADIUS * 2.4),
+      new THREE.PlaneGeometry(CITY_RADIUS * 2.6, CITY_RADIUS * 2.6),
       new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92 })
     );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.05;
-    ground.receiveShadow = true;
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; ground.receiveShadow = true;
     scene.add(ground);
 
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.1 });
@@ -225,29 +224,42 @@
     for (let g = -4; g <= 4; g++) {
       const pos = g * BLOCK;
       const ns = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, CITY_RADIUS * 2), roadMat);
-      ns.rotation.x = -Math.PI / 2;
-      ns.position.set(pos, 0, 0);
-      ns.receiveShadow = true;
+      ns.rotation.x = -Math.PI / 2; ns.position.set(pos, 0, 0); ns.receiveShadow = true;
       scene.add(ns);
 
       const ew = new THREE.Mesh(new THREE.PlaneGeometry(CITY_RADIUS * 2, ROAD_W), roadMat);
-      ew.rotation.x = -Math.PI / 2;
-      ew.position.set(0, 0.01, pos);
-      ew.receiveShadow = true;
+      ew.rotation.x = -Math.PI / 2; ew.position.set(0, 0.01, pos); ew.receiveShadow = true;
       scene.add(ew);
 
       for (let d = -CITY_RADIUS + 10; d < CITY_RADIUS; d += 12) {
         const dashNS = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 4), lineMat);
-        dashNS.rotation.x = -Math.PI / 2;
-        dashNS.position.set(pos, 0.02, d);
-        scene.add(dashNS);
-
+        dashNS.rotation.x = -Math.PI / 2; dashNS.position.set(pos, 0.02, d); scene.add(dashNS);
         const dashEW = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.25), lineMat);
-        dashEW.rotation.x = -Math.PI / 2;
-        dashEW.position.set(d, 0.02, pos);
-        scene.add(dashEW);
+        dashEW.rotation.x = -Math.PI / 2; dashEW.position.set(d, 0.02, pos); scene.add(dashEW);
       }
     }
+
+    // Airport Runway & Hangar Zone (South-East)
+    const AIRPORT_POS = { x: 110, z: 110 };
+    const runway = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 150),
+      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 })
+    );
+    runway.rotation.x = -Math.PI / 2; runway.position.set(AIRPORT_POS.x, 0.04, AIRPORT_POS.z);
+    scene.add(runway);
+    for (let rz = -60; rz <= 60; rz += 20) {
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      stripe.rotation.x = -Math.PI / 2; stripe.position.set(AIRPORT_POS.x, 0.06, AIRPORT_POS.z + rz);
+      scene.add(stripe);
+    }
+    const hangar = new THREE.Mesh(
+      new THREE.BoxGeometry(34, 14, 28),
+      new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 })
+    );
+    hangar.position.set(AIRPORT_POS.x - 32, 7, AIRPORT_POS.z - 20);
+    hangar.castShadow = true;
+    scene.add(hangar);
+    colliders.push({ minX: hangar.position.x - 18, maxX: hangar.position.x + 18, minZ: hangar.position.z - 15, maxZ: hangar.position.z + 15 });
 
     const POLICE_POS = { x: -22, z: -22 };
     const BANK_POS = { x: 22, z: -22 };
@@ -257,100 +269,45 @@
       for (let gz = -3; gz < 3; gz++) {
         const cx = (gx + 0.5) * BLOCK;
         const cz = (gz + 0.5) * BLOCK;
+        if (cx > 65 && cz > 65) continue; // leave clear for Airport
 
-        const sw = new THREE.Mesh(
-          new THREE.BoxGeometry(27, 0.25, 27),
-          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
-        );
-        sw.position.set(cx, 0.08, cz);
-        sw.receiveShadow = true;
-        scene.add(sw);
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(27, 0.25, 27), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
+        sw.position.set(cx, 0.08, cz); sw.receiveShadow = true; scene.add(sw);
 
         if (Math.abs(cx - POLICE_POS.x) < 2 && Math.abs(cz - POLICE_POS.z) < 2) {
-          const base = new THREE.Mesh(
-            new THREE.BoxGeometry(20, 12, 18),
-            new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.3, roughness: 0.45 })
-          );
-          base.position.set(cx, 6, cz);
-          base.castShadow = true;
-          base.receiveShadow = true;
-          scene.add(base);
-
-          const stripe = new THREE.Mesh(
-            new THREE.BoxGeometry(20.3, 1.4, 18.3),
-            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
-          );
-          stripe.position.set(cx, 9, cz);
-          scene.add(stripe);
-
+          const base = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 18), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.3, roughness: 0.45 }));
+          base.position.set(cx, 6, cz); base.castShadow = true; base.receiveShadow = true; scene.add(base);
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(20.3, 1.4, 18.3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
+          stripe.position.set(cx, 9, cz); scene.add(stripe);
           sirenRed = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 1.2), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
           sirenRed.position.set(cx - 2, 12.6, cz + 6);
           sirenBlue = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 1.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
           sirenBlue.position.set(cx + 2, 12.6, cz + 6);
           scene.add(sirenRed, sirenBlue);
-
           colliders.push({ minX: cx - 11.4, maxX: cx + 11.4, minZ: cz - 10.4, maxZ: cz + 10.4 });
           continue;
         }
 
         if (Math.abs(cx - BANK_POS.x) < 2 && Math.abs(cz - BANK_POS.z) < 2) {
-          const bank = new THREE.Mesh(
-            new THREE.BoxGeometry(20, 14, 18),
-            new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.15, roughness: 0.5 })
-          );
-          bank.position.set(cx, 7, cz);
-          bank.castShadow = true;
-          bank.receiveShadow = true;
-          scene.add(bank);
-
-          const goldBand = new THREE.Mesh(
-            new THREE.BoxGeometry(20.4, 1.6, 18.4),
-            new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 })
-          );
-          goldBand.position.set(cx, 12, cz);
-          scene.add(goldBand);
-
-          const marker = new THREE.Mesh(
-            new THREE.RingGeometry(2.2, 3.1, 24),
-            new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide })
-          );
-          marker.rotation.x = -Math.PI / 2;
-          marker.position.set(cx, 0.22, cz + 12.5);
-          scene.add(marker);
-
+          const bank = new THREE.Mesh(new THREE.BoxGeometry(20, 14, 18), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.15, roughness: 0.5 }));
+          bank.position.set(cx, 7, cz); bank.castShadow = true; bank.receiveShadow = true; scene.add(bank);
+          const goldBand = new THREE.Mesh(new THREE.BoxGeometry(20.4, 1.6, 18.4), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 }));
+          goldBand.position.set(cx, 12, cz); scene.add(goldBand);
+          const marker = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.1, 24), new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide }));
+          marker.rotation.x = -Math.PI / 2; marker.position.set(cx, 0.22, cz + 12.5); scene.add(marker);
           for (let px = -7; px <= 7; px += 4.6) {
-            const pil = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.6, 0.7, 10, 12),
-              new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
-            );
-            pil.position.set(cx + px, 5, cz + 9.2);
-            pil.castShadow = true;
-            scene.add(pil);
+            const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 10, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 }));
+            pil.position.set(cx + px, 5, cz + 9.2); pil.castShadow = true; scene.add(pil);
           }
-
           colliders.push({ minX: cx - 11.4, maxX: cx + 11.4, minZ: cz - 10.4, maxZ: cz + 10.4 });
           continue;
         }
 
-        const w = 18 + Math.random() * 5;
-        const d = 18 + Math.random() * 5;
-        const h = 18 + Math.random() * 44;
-        const bldg = new THREE.Mesh(
-          new THREE.BoxGeometry(w, h, d),
-          bldgMats[Math.floor(Math.random() * bldgMats.length)]
-        );
-        bldg.position.set(cx, h / 2, cz);
-        bldg.castShadow = true;
-        bldg.receiveShadow = true;
-        scene.add(bldg);
-
-        const band = new THREE.Mesh(
-          new THREE.BoxGeometry(w + 0.3, 0.6, d + 0.3),
-          new THREE.MeshBasicMaterial({ color: Math.random() > 0.5 ? 0xfacc15 : 0x38bdf8 })
-        );
-        band.position.set(cx, h - 1.5, cz);
-        scene.add(band);
-
+        const w = 18 + Math.random() * 5, d = 18 + Math.random() * 5, h = 18 + Math.random() * 44;
+        const bldg = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bldgMats[Math.floor(Math.random() * bldgMats.length)]);
+        bldg.position.set(cx, h / 2, cz); bldg.castShadow = true; bldg.receiveShadow = true; scene.add(bldg);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.6, d + 0.3), new THREE.MeshBasicMaterial({ color: Math.random() > 0.5 ? 0xfacc15 : 0x38bdf8 }));
+        band.position.set(cx, h - 1.5, cz); scene.add(band);
         colliders.push({ minX: cx - w / 2 - 1.4, maxX: cx + w / 2 + 1.4, minZ: cz - d / 2 - 1.4, maxZ: cz + d / 2 + 1.4 });
       }
     }
@@ -363,35 +320,33 @@
       const shoeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
 
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.3), shirtMat);
-      torso.position.y = 1.24; torso.castShadow = true;
-      root.add(torso);
+      torso.position.y = 1.24; torso.castShadow = true; root.add(torso);
 
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), skinMat);
-      head.position.y = 1.82; head.castShadow = true;
-      root.add(head);
+      head.position.y = 1.82; head.castShadow = true; root.add(head);
 
       const hair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 0.42), new THREE.MeshStandardMaterial({ color: hatColor }));
-      hair.position.y = 2.02;
-      root.add(hair);
+      hair.position.y = 2.02; root.add(hair);
 
-      if (isZombie) {
-        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-        const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.05), eyeMat);
-        eyeL.position.set(-0.09, 1.84, -0.19);
-        const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.05), eyeMat);
-        eyeR.position.set(0.09, 1.84, -0.19);
-        root.add(eyeL, eyeR);
-      }
+      // Armor overlays (toggled when bought/equipped)
+      const armorMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.75, roughness: 0.25 });
+      const headArmor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.46), armorMat);
+      headArmor.position.y = 1.94; headArmor.visible = false; root.add(headArmor);
+
+      const bodyArmor = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.76, 0.38), armorMat);
+      bodyArmor.position.y = 1.25; bodyArmor.visible = false; root.add(bodyArmor);
 
       const leftLeg = new THREE.Group(); leftLeg.position.set(-0.15, 0.88, 0);
       const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), pantsMat); lThigh.position.y = -0.39; lThigh.castShadow = true;
-      const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), shoeMat); lShoe.position.set(0, -0.82, -0.05);
-      leftLeg.add(lThigh, lShoe); root.add(leftLeg);
+      const lLegArmor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.52, 0.27), armorMat); lLegArmor.position.y = -0.35; lLegArmor.visible = false;
+      const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), shoeMat); lShoe.position.set(0, -0.82, -0.05);
+      leftLeg.add(lThigh, lLegArmor, lShoe); root.add(leftLeg);
 
       const rightLeg = new THREE.Group(); rightLeg.position.set(0.15, 0.88, 0);
       const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.78, 0.22), pantsMat); rThigh.position.y = -0.39; rThigh.castShadow = true;
-      const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.32), shoeMat); rShoe.position.set(0, -0.82, -0.05);
-      rightLeg.add(rThigh, rShoe); root.add(rightLeg);
+      const rLegArmor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.52, 0.27), armorMat); rLegArmor.position.y = -0.35; rLegArmor.visible = false;
+      const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.34), shoeMat); rShoe.position.set(0, -0.82, -0.05);
+      rightLeg.add(rThigh, rLegArmor, rShoe); root.add(rightLeg);
 
       const leftArm = new THREE.Group(); leftArm.position.set(-0.38, 1.54, 0);
       const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.62, 0.17), shirtMat); lSleeve.position.y = -0.31; lSleeve.castShadow = true;
@@ -405,49 +360,50 @@
 
       let gunBody = null;
       if (isZombie) {
-        leftArm.rotation.x = Math.PI / 2.2;
-        rightArm.rotation.x = Math.PI / 2.2;
+        leftArm.rotation.x = Math.PI / 2.2; rightArm.rotation.x = Math.PI / 2.2;
       } else if (hasGun) {
         rightArm.rotation.x = Math.PI / 2.15;
-        gunBody = new THREE.Mesh(
-          new THREE.BoxGeometry(0.1, 0.14, 0.56),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 })
-        );
-        gunBody.position.set(0, -0.78, -0.1);
-        rightArm.add(gunBody);
+        gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.56), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 }));
+        gunBody.position.set(0, -0.78, -0.1); rightArm.add(gunBody);
       }
       root.add(rightArm);
 
-      root.userData = { leftLeg, rightLeg, leftArm, rightArm, gunBody, walkTime: 0, isZombie };
+      root.userData = { leftLeg, rightLeg, leftArm, rightArm, gunBody, headArmor, bodyArmor, lLegArmor, rLegArmor, lShoe, rShoe, walkTime: 0, isZombie };
       return root;
     }
 
     function createCar(bodyColor) {
       const car = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(2.0, 0.65, 4.4),
-        new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.8, roughness: 0.18 })
-      );
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.65, 4.4), new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.8, roughness: 0.18 }));
       body.position.y = 0.58; body.castShadow = true;
-      const cabin = new THREE.Mesh(
-        new THREE.BoxGeometry(1.55, 0.52, 2.1),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.95, roughness: 0.08 })
-      );
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.52, 2.1), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.95, roughness: 0.08 }));
       cabin.position.set(0, 1.08, -0.2); cabin.castShadow = true;
-      const spoiler = new THREE.Mesh(
-        new THREE.BoxGeometry(1.9, 0.1, 0.45),
-        new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7 })
-      );
+      const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.1, 0.45), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7 }));
       spoiler.position.set(0, 1.05, 1.95);
       const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.32, 16);
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.8 });
       [[-1.0, -1.3], [1.0, -1.3], [-1.0, 1.3], [1.0, 1.3]].forEach(([x, z]) => {
-        const w = new THREE.Mesh(wheelGeo, wheelMat);
-        w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); w.castShadow = true;
-        car.add(w);
+        const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); w.castShadow = true; car.add(w);
       });
       car.add(body, cabin, spoiler);
       return car;
+    }
+
+    function createFighterJet(colorHex) {
+      const jet = new THREE.Group();
+      const hullMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.85, roughness: 0.22 });
+      const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.15, 9.5, 10), hullMat);
+      fuselage.rotation.x = Math.PI / 2; fuselage.position.y = 1.2; fuselage.castShadow = true;
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.75, 3.0, 10), hullMat);
+      nose.rotation.x = -Math.PI / 2; nose.position.set(0, 1.2, -6.2);
+      const wings = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.2, 2.8), hullMat);
+      wings.position.set(0, 1.15, 0.8); wings.castShadow = true;
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.2, 1.8), hullMat);
+      tail.position.set(0, 2.2, 3.6);
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 2.4), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.95, roughness: 0.05 }));
+      canopy.position.set(0, 1.9, -1.2);
+      jet.add(fuselage, nose, wings, tail, canopy);
+      return jet;
     }
 
     const playerCar = createCar(0xfacc15);
@@ -457,55 +413,40 @@
     avatar.visible = false;
     scene.add(avatar);
 
-    // Terrorists (Red)
+    const fighterJet = createFighterJet(0x94a3b8);
+    fighterJet.position.set(AIRPORT_POS.x, 0, AIRPORT_POS.z + 20);
+    fighterJet.visible = false;
+    scene.add(fighterJet);
+
+    // Terrorists & Police
     const terrorists = [];
     function spawnTerrorist(x, z) {
       const m = createHumanoid({ shirtColor: 0xb91c1c, pantsColor: 0x18181b, hatColor: 0x450a0a, skinColor: 0xd2a679, hasGun: true });
-      m.position.set(x, 0, z);
-      scene.add(m);
+      m.position.set(x, 0, z); scene.add(m);
       terrorists.push({ mesh: m, hp: 3, shootCd: 1 + Math.random() * 2, homeX: x, homeZ: z });
     }
-    spawnTerrorist(16, -6);
-    spawnTerrorist(28, -6);
-    spawnTerrorist(22, 4);
-    spawnTerrorist(-10, -2);
-    spawnTerrorist(0, -34);
+    spawnTerrorist(16, -6); spawnTerrorist(28, -6); spawnTerrorist(22, 4); spawnTerrorist(-10, -2); spawnTerrorist(0, -34);
 
-    // Police Officers (Blue)
     const policeOfficers = [];
     function spawnPolice(x, z) {
       const m = createHumanoid({ shirtColor: 0x2563eb, pantsColor: 0x0f172a, hatColor: 0x1e3a8a, skinColor: 0xf1c27d, hasGun: true });
-      m.position.set(x, 0, z);
-      scene.add(m);
+      m.position.set(x, 0, z); scene.add(m);
       policeOfficers.push({ mesh: m, hp: 4, shootCd: 0.9 + Math.random() * 1.4, homeX: x, homeZ: z, alerted: false });
     }
-    spawnPolice(-22, -9);
-    spawnPolice(-14, -18);
-    spawnPolice(12, -12);
-    spawnPolice(6, -24);
+    spawnPolice(-22, -9); spawnPolice(-14, -18); spawnPolice(12, -12); spawnPolice(6, -24);
 
     // Zombie Waves
     const zombies = [];
-    let wave = 1;
-    let waveDelay = 0;
+    let wave = 1, waveDelay = 0;
 
     function spawnZombieWave(waveNum) {
       const count = 4 + waveNum * 2;
+      const pPos = getActivePos();
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
-        const dist = 28 + Math.random() * 18;
-        const pPos = inCar ? playerCar.position : avatar.position;
-        const x = pPos.x + Math.cos(angle) * dist;
-        const z = pPos.z + Math.sin(angle) * dist;
-        const m = createHumanoid({
-          shirtColor: 0x3f6212,
-          pantsColor: 0x27272a,
-          hatColor: 0x14532d,
-          skinColor: 0x65a30d,
-          hasGun: false,
-          isZombie: true
-        });
-        m.position.set(x, 0, z);
+        const dist = 30 + Math.random() * 18;
+        const m = createHumanoid({ shirtColor: 0x3f6212, pantsColor: 0x27272a, hatColor: 0x14532d, skinColor: 0x65a30d, hasGun: false, isZombie: true });
+        m.position.set(pPos.x + Math.cos(angle) * dist, 0, pPos.z + Math.sin(angle) * dist);
         scene.add(m);
         zombies.push({ mesh: m, hp: 2 + Math.floor(waveNum / 2), speed: 3.4 + Math.min(3.0, waveNum * 0.25), biteCd: 0 });
       }
@@ -513,7 +454,7 @@
       showMsg(`🧟 WAVE ${waveNum} INCOMING! (${count} zombies)`);
     }
 
-    // Weapon Shop Catalog
+    // Shop Catalog: Guns + Armor (Head, Body, Legs, Boots) + Airport Fighter Jets
     const WEAPONS = [
       { id: 'pistol', name: 'Pistol', price: 0, dmg: 1, cd: 0.28, pellets: 1, spread: 0, speed: 56, color: 0xfacc15, gunHex: 0x0f172a, scaleZ: 1.0, desc: 'Standard sidearm • 1 dmg' },
       { id: 'smg', name: 'SMG', price: 10000, dmg: 1, cd: 0.11, pellets: 1, spread: 0.06, speed: 60, color: 0x38bdf8, gunHex: 0x334155, scaleZ: 1.35, desc: 'Rapid-fire burst • 1 dmg' },
@@ -521,52 +462,80 @@
       { id: 'ar', name: 'Assault Rifle', price: 60000, dmg: 3, cd: 0.18, pellets: 1, spread: 0.02, speed: 78, color: 0x22c55e, gunHex: 0x166534, scaleZ: 1.85, desc: 'One-shots targets • 3 dmg' },
       { id: 'plasma', name: 'Plasma Minigun', price: 120000, dmg: 3, cd: 0.07, pellets: 1, spread: 0.04, speed: 88, color: 0xa855f7, gunHex: 0x581c87, scaleZ: 2.15, desc: 'Ultra-fast plasma • 3 dmg' }
     ];
+
+    const ARMOR_PIECES = [
+      { id: 'head', slot: 'head', name: 'Headpiece Helmet', price: 15000, bonusHp: 25, color: 0x38bdf8, desc: '+25 Max HP • Head protection' },
+      { id: 'body', slot: 'body', name: 'Tactical Body Armor', price: 25000, bonusHp: 50, color: 0x0ea5e9, desc: '+50 Max HP • Chest plate' },
+      { id: 'legs', slot: 'legs', name: 'Leg Guards', price: 20000, bonusHp: 35, color: 0x0284c7, desc: '+35 Max HP • Thigh & knee plates' },
+      { id: 'boots', slot: 'boots', name: 'Combat Boots', price: 12000, bonusHp: 20, color: 0xfacc15, desc: '+20 Max HP • Reinforced boots' }
+    ];
+
+    const JETS = [
+      { id: 'falcon', name: 'F-16 Falcon (Airport)', price: 150000, speed: 88, dmg: 5, color: 0x94a3b8, desc: 'Fast jet • Air-strike cannons' },
+      { id: 'stealth', name: 'Night Stealth Jet (Airport)', price: 300000, speed: 118, dmg: 8, color: 0x1e293b, desc: 'Supersonic stealth • Heavy missiles' }
+    ];
+
     let ownedWeapons = new Set(['pistol']);
     let currentWeapon = WEAPONS[0];
+    let ownedArmor = new Set();
+    let equippedArmor = new Set();
+    let ownedJets = new Set();
+    let currentJet = null;
+
+    function getMaxHp() {
+      let hp = 100;
+      for (const a of ARMOR_PIECES) {
+        if (equippedArmor.has(a.id)) hp += a.bonusHp;
+      }
+      return hp;
+    }
+
+    function syncArmorVisuals() {
+      const u = avatar.userData;
+      u.headArmor.visible = equippedArmor.has('head');
+      u.bodyArmor.visible = equippedArmor.has('body');
+      u.lLegArmor.visible = equippedArmor.has('legs');
+      u.rLegArmor.visible = equippedArmor.has('legs');
+      const bootMat = u.lShoe.material;
+      bootMat.color.setHex(equippedArmor.has('boots') ? 0xfacc15 : 0x111827);
+    }
 
     const muzzleLight = new THREE.PointLight(0xfacc15, 0, 18);
     scene.add(muzzleLight);
     let flashTimer = 0;
 
     const bullets = [];
-    const bulletGeo = new THREE.SphereGeometry(0.18, 6, 6);
+    const bulletGeo = new THREE.SphereGeometry(0.2, 6, 6);
     const tBulletMat = new THREE.MeshBasicMaterial({ color: 0xf87171 });
     const pBulletMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
 
-    function shoot(fromPos, dirY, faction) {
+    function shoot(fromPos, dirY, faction, customDmg = null, customSpeed = null, customColor = null) {
       if (faction === 'player') {
         const w = currentWeapon;
-        const mat = new THREE.MeshBasicMaterial({ color: w.color });
-        for (let p = 0; p < w.pellets; p++) {
-          const offset = (p - (w.pellets - 1) / 2) * w.spread;
+        const mat = new THREE.MeshBasicMaterial({ color: customColor || w.color });
+        const pellets = customDmg ? 1 : w.pellets;
+        for (let p = 0; p < pellets; p++) {
+          const offset = (p - (pellets - 1) / 2) * w.spread;
           const b = new THREE.Mesh(bulletGeo, mat);
-          b.position.copy(fromPos); b.position.y = 1.45;
+          b.position.copy(fromPos); b.position.y = mode === 'jet' ? fromPos.y - 0.5 : 1.45;
           scene.add(b);
+          const spd = customSpeed || w.speed;
           bullets.push({
             mesh: b,
-            vx: -Math.sin(dirY + offset) * w.speed,
-            vz: -Math.cos(dirY + offset) * w.speed,
-            life: 1.8,
+            vx: -Math.sin(dirY + offset) * spd,
+            vz: -Math.cos(dirY + offset) * spd,
+            life: 2.2,
             faction: 'player',
-            dmg: w.dmg
+            dmg: customDmg || w.dmg
           });
         }
-        muzzleLight.color.setHex(w.color);
-        muzzleLight.position.set(fromPos.x, 1.5, fromPos.z);
-        muzzleLight.intensity = 7;
-        flashTimer = 0.06;
+        muzzleLight.color.setHex(customColor || w.color);
+        muzzleLight.position.set(fromPos.x, fromPos.y + 0.5, fromPos.z);
+        muzzleLight.intensity = 7; flashTimer = 0.06;
       } else {
         const b = new THREE.Mesh(bulletGeo, faction === 'police' ? pBulletMat : tBulletMat);
-        b.position.copy(fromPos); b.position.y = 1.45;
-        scene.add(b);
-        bullets.push({
-          mesh: b,
-          vx: -Math.sin(dirY) * 26,
-          vz: -Math.cos(dirY) * 26,
-          life: 1.8,
-          faction,
-          dmg: 1
-        });
+        b.position.copy(fromPos); b.position.y = 1.45; scene.add(b);
+        bullets.push({ mesh: b, vx: -Math.sin(dirY) * 26, vz: -Math.cos(dirY) * 26, life: 1.8, faction, dmg: 1 });
       }
     }
 
@@ -575,28 +544,26 @@
       if (moving) {
         u.walkTime += dt * (u.isZombie ? 8 : 11);
         const swing = Math.sin(u.walkTime) * 0.55;
-        u.leftLeg.rotation.x = swing;
-        u.rightLeg.rotation.x = -swing;
+        u.leftLeg.rotation.x = swing; u.rightLeg.rotation.x = -swing;
         if (!u.isZombie) u.leftArm.rotation.x = -swing * 0.6;
       } else {
-        u.leftLeg.rotation.x *= 0.85;
-        u.rightLeg.rotation.x *= 0.85;
+        u.leftLeg.rotation.x *= 0.85; u.rightLeg.rotation.x *= 0.85;
         if (!u.isZombie) u.leftArm.rotation.x *= 0.85;
       }
     }
 
     let running = false;
-    let inCar = true;
-    let carSpeed = 0;
-    let carHeading = 0;
-    let footHeading = 0;
-    let cash = 0;
-    let health = 100;
-    let koCount = 0;
-    let wanted = 0;
-    let robCooldown = 0;
-    let fireCooldown = 0;
+    let mode = 'car'; // 'car' | 'foot' | 'jet'
+    let carSpeed = 0, carHeading = 0, footHeading = 0;
+    let jetSpeed = 0, jetHeading = 0, jetAlt = 0;
+    let cash = 0, health = 100, koCount = 0, wanted = 0, robCooldown = 0, fireCooldown = 0;
     const keys = {};
+
+    function getActivePos() {
+      if (mode === 'jet') return fighterJet.position;
+      if (mode === 'foot') return avatar.position;
+      return playerCar.position;
+    }
 
     const cashEl = document.getElementById('cashEl');
     const modeEl = document.getElementById('modeEl');
@@ -605,123 +572,140 @@
     const msgEl = document.getElementById('msg');
     const robBtn = document.getElementById('robBtn');
     const toggleCarBtn = document.getElementById('toggleCarBtn');
+    const toggleJetBtn = document.getElementById('toggleJetBtn');
     const overlay = document.getElementById('overlay');
     const shopModal = document.getElementById('shopModal');
     const shopCash = document.getElementById('shopCash');
-    const gunList = document.getElementById('gunList');
+    const shopList = document.getElementById('shopList');
 
     let msgTimer = 0;
-    function showMsg(text) {
-      msgEl.textContent = text;
-      msgEl.style.display = 'block';
-      msgTimer = 2.8;
-    }
+    function showMsg(text) { msgEl.textContent = text; msgEl.style.display = 'block'; msgTimer = 2.8; }
+    function updateStatusHUD() { wantedEl.textContent = `WAVE ${wave} • Z: ${zombies.length} • ★${wanted}`; }
 
-    function updateStatusHUD() {
-      wantedEl.textContent = `WAVE ${wave} • Z: ${zombies.length} • ★${wanted}`;
+    function addShopSection(title, items, renderItem) {
+      const sec = document.createElement('div');
+      sec.className = 'sec-title';
+      sec.textContent = title;
+      shopList.appendChild(sec);
+      items.forEach(renderItem);
     }
 
     function renderShop() {
-      shopCash.textContent = `BALANCE: $${cash.toLocaleString()}`;
-      gunList.innerHTML = '';
-      for (const w of WEAPONS) {
-        const owned = ownedWeapons.has(w.id);
-        const equipped = currentWeapon.id === w.id;
-        const row = document.createElement('div');
-        row.className = 'gun-item';
-        row.innerHTML = `
-          <div>
-            <h3>${w.name}</h3>
-            <p>${w.desc}</p>
-          </div>
-          <button class="buy-btn ${equipped ? 'equipped' : owned ? 'owned' : ''}" type="button">
-            ${equipped ? 'EQUIPPED' : owned ? 'EQUIP' : '$' + w.price.toLocaleString()}
-          </button>
-        `;
+      shopCash.textContent = `BALANCE: $${cash.toLocaleString()} • MAX HP: ${getMaxHp()}`;
+      shopList.innerHTML = '';
+
+      addShopSection('Weapons', WEAPONS, (w) => {
+        const owned = ownedWeapons.has(w.id), eq = currentWeapon.id === w.id;
+        const row = document.createElement('div'); row.className = 'gun-item';
+        row.innerHTML = `<div><h3>${w.name}</h3><p>${w.desc}</p></div><button class="buy-btn ${eq ? 'equipped' : owned ? 'owned' : ''}" type="button">${eq ? 'EQUIPPED' : owned ? 'EQUIP' : '$' + w.price.toLocaleString()}</button>`;
         row.querySelector('button').addEventListener('click', () => {
-          if (owned) {
-            currentWeapon = w;
-          } else if (cash >= w.price) {
-            cash -= w.price;
-            ownedWeapons.add(w.id);
-            currentWeapon = w;
-            cashEl.textContent = '$' + cash.toLocaleString();
-            showMsg(`Unlocked ${w.name}!`);
-          } else {
-            showMsg(`Need $${(w.price - cash).toLocaleString()} more! Rob the bank!`);
-            return;
-          }
-          if (avatar.userData.gunBody) {
-            avatar.userData.gunBody.material.color.setHex(currentWeapon.gunHex);
-            avatar.userData.gunBody.scale.z = currentWeapon.scaleZ;
-          }
+          if (owned) currentWeapon = w;
+          else if (cash >= w.price) { cash -= w.price; ownedWeapons.add(w.id); currentWeapon = w; cashEl.textContent = '$' + cash.toLocaleString(); showMsg(`Unlocked ${w.name}!`); }
+          else { showMsg(`Need $${(w.price - cash).toLocaleString()} more!`); return; }
+          if (avatar.userData.gunBody) { avatar.userData.gunBody.material.color.setHex(currentWeapon.gunHex); avatar.userData.gunBody.scale.z = currentWeapon.scaleZ; }
           renderShop();
         });
-        gunList.appendChild(row);
-      }
+        shopList.appendChild(row);
+      });
+
+      addShopSection('Armor (Head, Body, Legs, Boots)', ARMOR_PIECES, (a) => {
+        const owned = ownedArmor.has(a.id), eq = equippedArmor.has(a.id);
+        const row = document.createElement('div'); row.className = 'gun-item';
+        row.innerHTML = `<div><h3>${a.name}</h3><p>${a.desc}</p></div><button class="buy-btn ${eq ? 'equipped' : owned ? 'owned' : ''}" type="button">${eq ? 'ON' : owned ? 'WEAR' : '$' + a.price.toLocaleString()}</button>`;
+        row.querySelector('button').addEventListener('click', () => {
+          if (!owned) {
+            if (cash < a.price) { showMsg(`Need $${(a.price - cash).toLocaleString()} more!`); return; }
+            cash -= a.price; ownedArmor.add(a.id); equippedArmor.add(a.id);
+            cashEl.textContent = '$' + cash.toLocaleString();
+          } else {
+            if (equippedArmor.has(a.id)) equippedArmor.delete(a.id); else equippedArmor.add(a.id);
+          }
+          health = Math.min(getMaxHp(), health + a.bonusHp);
+          hpEl.textContent = `${health} HP`;
+          syncArmorVisuals();
+          renderShop();
+        });
+        shopList.appendChild(row);
+      });
+
+      addShopSection('Airport Fighter Jets', JETS, (j) => {
+        const owned = ownedJets.has(j.id), eq = currentJet && currentJet.id === j.id;
+        const row = document.createElement('div'); row.className = 'gun-item';
+        row.innerHTML = `<div><h3>${j.name}</h3><p>${j.desc}</p></div><button class="buy-btn ${eq ? 'equipped' : owned ? 'owned' : ''}" type="button">${eq ? 'READY' : owned ? 'SPAWN' : '$' + j.price.toLocaleString()}</button>`;
+        row.querySelector('button').addEventListener('click', () => {
+          if (!owned) {
+            if (cash < j.price) { showMsg(`Need $${(j.price - cash).toLocaleString()} more!`); return; }
+            cash -= j.price; ownedJets.add(j.id); currentJet = j;
+            cashEl.textContent = '$' + cash.toLocaleString();
+          } else currentJet = j;
+          fighterJet.children[0].material.color.setHex(currentJet.color);
+          fighterJet.visible = true;
+          fighterJet.position.set(AIRPORT_POS.x, 0, AIRPORT_POS.z);
+          jetHeading = 0; jetAlt = 0;
+          shopModal.style.display = 'none';
+          showMsg(`✈️ ${currentJet.name} spawned at Airport! Tap JET to fly.`);
+          renderShop();
+        });
+        shopList.appendChild(row);
+      });
     }
 
     const shopBtn = document.getElementById('shopBtn');
-    function openShop(e) {
-      if (e) e.preventDefault();
-      renderShop();
-      shopModal.style.display = 'flex';
-    }
+    function openShop(e) { if (e) e.preventDefault(); renderShop(); shopModal.style.display = 'flex'; }
     shopBtn.addEventListener('click', openShop);
     shopBtn.addEventListener('touchend', openShop, { passive: false });
-
-    document.getElementById('closeShopBtn').addEventListener('click', () => {
-      shopModal.style.display = 'none';
-    });
+    document.getElementById('closeShopBtn').addEventListener('click', () => { shopModal.style.display = 'none'; });
 
     function toggleCar() {
-      if (inCar) {
-        inCar = false;
+      if (mode === 'jet') { toggleJet(); return; }
+      if (mode === 'car') {
+        mode = 'foot';
         avatar.visible = true;
         avatar.position.set(playerCar.position.x + Math.cos(carHeading) * 2.4, 0, playerCar.position.z - Math.sin(carHeading) * 2.4);
-        footHeading = carHeading;
-        carSpeed = 0;
+        footHeading = carHeading; carSpeed = 0;
         toggleCarBtn.textContent = 'CAR';
         showMsg(`On foot • ${currentWeapon.name} ready!`);
+      } else if (avatar.position.distanceTo(playerCar.position) < 6) {
+        mode = 'car'; avatar.visible = false; toggleCarBtn.textContent = 'FOOT'; showMsg('Back in car');
+      } else showMsg('Walk closer to your car!');
+    }
+
+    function toggleJet() {
+      if (!currentJet) { showMsg('Buy a Fighter Jet in SHOP first!'); return; }
+      if (mode === 'jet') {
+        mode = 'car'; playerCar.position.set(fighterJet.position.x, 0, fighterJet.position.z);
+        jetSpeed = 0; jetAlt = 0; fighterJet.position.y = 0;
+        showMsg('Landed & switched to car');
       } else {
-        if (avatar.position.distanceTo(playerCar.position) < 6) {
-          inCar = true;
-          avatar.visible = false;
-          toggleCarBtn.textContent = 'FOOT';
-          showMsg('Back in car');
-        } else {
-          showMsg('Walk closer to your car!');
-        }
+        mode = 'jet'; avatar.visible = false;
+        fighterJet.visible = true;
+        if (fighterJet.position.y < 2) jetAlt = 14;
+        jetSpeed = 45;
+        showMsg(`✈️ Flying ${currentJet.name}!`);
       }
     }
 
     function robBank() {
-      if (robCooldown > 0) {
-        showMsg(`Bank vault locked (${Math.ceil(robCooldown)}s)`);
-        return;
-      }
-      cash += 50000;
-      robCooldown = 18;
-      wanted = Math.min(5, wanted + 1);
-      updateStatusHUD();
-      cashEl.textContent = '$' + cash.toLocaleString();
+      if (robCooldown > 0) { showMsg(`Bank vault locked (${Math.ceil(robCooldown)}s)`); return; }
+      cash += 50000; robCooldown = 18; wanted = Math.min(5, wanted + 1);
+      updateStatusHUD(); cashEl.textContent = '$' + cash.toLocaleString();
       showMsg('💰 BANK ROBBED! +$50,000 • Police alerted!');
     }
 
     function fireAction() {
       if (!running || fireCooldown > 0 || shopModal.style.display === 'flex') return;
-      fireCooldown = currentWeapon.cd;
-      const src = inCar ? playerCar.position : avatar.position;
-      const ang = inCar ? carHeading : footHeading;
-      shoot(src, ang, 'player');
+      if (mode === 'jet' && currentJet) {
+        fireCooldown = 0.14;
+        shoot(fighterJet.position, jetHeading, 'player', currentJet.dmg, 130, 0x38bdf8);
+      } else {
+        fireCooldown = currentWeapon.cd;
+        shoot(getActivePos(), mode === 'foot' ? footHeading : carHeading, 'player');
+      }
     }
 
-    document.getElementById('startBtn').addEventListener('click', () => {
-      running = true;
-      overlay.style.display = 'none';
-      spawnZombieWave(wave);
-    });
+    document.getElementById('startBtn').addEventListener('click', () => { running = true; overlay.style.display = 'none'; spawnZombieWave(wave); });
     toggleCarBtn.addEventListener('click', toggleCar);
+    toggleJetBtn.addEventListener('click', toggleJet);
     robBtn.addEventListener('click', robBank);
     document.getElementById('fireBtn').addEventListener('click', fireAction);
     document.getElementById('fireBtn').addEventListener('touchstart', e => { e.preventDefault(); fireAction(); });
@@ -729,12 +713,10 @@
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
       if (e.code === 'KeyE') toggleCar();
+      if (e.code === 'KeyJ') toggleJet();
       if (e.code === 'Space') fireAction();
       if (e.code === 'KeyF' && robBtn.style.display === 'block') robBank();
-      if (e.code === 'KeyB') {
-        if (shopModal.style.display === 'flex') shopModal.style.display = 'none';
-        else openShop();
-      }
+      if (e.code === 'KeyB') { if (shopModal.style.display === 'flex') shopModal.style.display = 'none'; else openShop(); }
     });
     window.addEventListener('keyup', e => keys[e.code] = false);
 
@@ -742,17 +724,12 @@
       const k = btn.dataset.key;
       const on = e => { e.preventDefault(); keys[k] = true; };
       const off = e => { e.preventDefault(); keys[k] = false; };
-      btn.addEventListener('touchstart', on);
-      btn.addEventListener('touchend', off);
-      btn.addEventListener('mousedown', on);
-      btn.addEventListener('mouseup', off);
-      btn.addEventListener('mouseleave', off);
+      btn.addEventListener('touchstart', on); btn.addEventListener('touchend', off);
+      btn.addEventListener('mousedown', on); btn.addEventListener('mouseup', off); btn.addEventListener('mouseleave', off);
     });
 
     function hitsBuilding(x, z, pad = 0) {
-      for (const c of colliders) {
-        if (x > c.minX + pad && x < c.maxX - pad && z > c.minZ + pad && z < c.maxZ - pad) return true;
-      }
+      for (const c of colliders) { if (x > c.minX + pad && x < c.maxX - pad && z > c.minZ + pad && z < c.maxZ - pad) return true; }
       return false;
     }
 
@@ -774,302 +751,148 @@
       }
 
       if (running && shopModal.style.display !== 'flex') {
-        const fwd = keys['ArrowUp'] || keys['KeyW'];
-        const rev = keys['ArrowDown'] || keys['KeyS'];
-        const left = keys['ArrowLeft'] || keys['KeyA'];
-        const right = keys['ArrowRight'] || keys['KeyD'];
+        const fwd = keys['ArrowUp'] || keys['KeyW'], rev = keys['ArrowDown'] || keys['KeyS'];
+        const left = keys['ArrowLeft'] || keys['KeyA'], right = keys['ArrowRight'] || keys['KeyD'];
 
-        if (inCar) {
-          if (fwd) carSpeed += 28 * dt;
-          else if (rev) carSpeed -= 24 * dt;
-          else carSpeed *= Math.pow(0.25, dt);
+        if (mode === 'jet' && currentJet) {
+          if (fwd) jetSpeed = Math.min(currentJet.speed, jetSpeed + 55 * dt);
+          else if (rev) jetSpeed = Math.max(20, jetSpeed - 40 * dt);
+          else jetSpeed = Math.max(38, jetSpeed - 12 * dt);
+          if (left) jetHeading += 1.65 * dt;
+          if (right) jetHeading -= 1.65 * dt;
+          jetAlt = Math.min(55, Math.max(6, jetAlt + (fwd ? 12 : rev ? -10 : 0) * dt));
+          fighterJet.position.x -= Math.sin(jetHeading) * jetSpeed * dt;
+          fighterJet.position.z -= Math.cos(jetHeading) * jetSpeed * dt;
+          fighterJet.position.y = jetAlt;
+          fighterJet.rotation.set(0, jetHeading, (left ? 0.28 : right ? -0.28 : 0));
+          modeEl.textContent = `${currentJet.name.toUpperCase()} • ${Math.round(jetSpeed * 3.6)} KM/H`;
+          camera.position.lerp(new THREE.Vector3(fighterJet.position.x + Math.sin(jetHeading) * 20, jetAlt + 8, fighterJet.position.z + Math.cos(jetHeading) * 20), Math.min(1, dt * 5));
+          camera.lookAt(fighterJet.position.x - Math.sin(jetHeading) * 18, jetAlt - 1, fighterJet.position.z - Math.cos(jetHeading) * 18);
+        } else if (mode === 'car') {
+          if (fwd) carSpeed += 28 * dt; else if (rev) carSpeed -= 24 * dt; else carSpeed *= Math.pow(0.25, dt);
           carSpeed = Math.max(-16, Math.min(38, carSpeed));
-
           if (Math.abs(carSpeed) > 0.3) {
-            const dir = carSpeed >= 0 ? 1 : -1;
-            const turn = 2.2 * Math.min(1, Math.abs(carSpeed) / 8);
-            if (left) carHeading += turn * dir * dt;
-            if (right) carHeading -= turn * dir * dt;
+            const dir = carSpeed >= 0 ? 1 : -1, turn = 2.2 * Math.min(1, Math.abs(carSpeed) / 8);
+            if (left) carHeading += turn * dir * dt; if (right) carHeading -= turn * dir * dt;
           }
-
-          const nx = playerCar.position.x - Math.sin(carHeading) * carSpeed * dt;
-          const nz = playerCar.position.z - Math.cos(carHeading) * carSpeed * dt;
-          if (!hitsBuilding(nx, playerCar.position.z)) playerCar.position.x = nx;
-          else carSpeed *= -0.25;
-          if (!hitsBuilding(playerCar.position.x, nz)) playerCar.position.z = nz;
-          else carSpeed *= -0.25;
-
+          const nx = playerCar.position.x - Math.sin(carHeading) * carSpeed * dt, nz = playerCar.position.z - Math.cos(carHeading) * carSpeed * dt;
+          if (!hitsBuilding(nx, playerCar.position.z)) playerCar.position.x = nx; else carSpeed *= -0.25;
+          if (!hitsBuilding(playerCar.position.x, nz)) playerCar.position.z = nz; else carSpeed *= -0.25;
           playerCar.rotation.y = carHeading;
           modeEl.textContent = `${currentWeapon.name.toUpperCase()} • ${Math.round(Math.abs(carSpeed) * 3.6)} KM/H`;
-
           camera.position.lerp(new THREE.Vector3(playerCar.position.x + Math.sin(carHeading) * 11, 5.2, playerCar.position.z + Math.cos(carHeading) * 11), Math.min(1, dt * 6));
           camera.lookAt(playerCar.position.x - Math.sin(carHeading) * 8, 1.5, playerCar.position.z - Math.cos(carHeading) * 8);
         } else {
-          if (left) footHeading += 2.6 * dt;
-          if (right) footHeading -= 2.6 * dt;
+          if (left) footHeading += 2.6 * dt; if (right) footHeading -= 2.6 * dt;
           const move = fwd ? 10 : rev ? -6.5 : 0;
-          const nx = avatar.position.x - Math.sin(footHeading) * move * dt;
-          const nz = avatar.position.z - Math.cos(footHeading) * move * dt;
+          const nx = avatar.position.x - Math.sin(footHeading) * move * dt, nz = avatar.position.z - Math.cos(footHeading) * move * dt;
           if (!hitsBuilding(nx, avatar.position.z, 0.7)) avatar.position.x = nx;
           if (!hitsBuilding(avatar.position.x, nz, 0.7)) avatar.position.z = nz;
-          avatar.rotation.y = footHeading;
-          animateLegs(avatar, Math.abs(move) > 0.1, dt);
-          modeEl.textContent = `${currentWeapon.name.toUpperCase()} • ON FOOT`;
-
+          avatar.rotation.y = footHeading; animateLegs(avatar, Math.abs(move) > 0.1, dt);
+          modeEl.textContent = `${currentWeapon.name.toUpperCase()} • ARMOR ${equippedArmor.size}/4`;
           camera.position.lerp(new THREE.Vector3(avatar.position.x + Math.sin(footHeading) * 6.2, 3.3, avatar.position.z + Math.cos(footHeading) * 6.2), Math.min(1, dt * 7));
           camera.lookAt(avatar.position.x - Math.sin(footHeading) * 8, 1.5, avatar.position.z - Math.cos(footHeading) * 8);
         }
 
-        const pPos = inCar ? playerCar.position : avatar.position;
-        const distBank = Math.hypot(pPos.x - BANK_POS.x, pPos.z - (BANK_POS.z + 12.5));
-        robBtn.style.display = distBank < 6 ? 'block' : 'none';
+        const pPos = getActivePos();
+        robBtn.style.display = Math.hypot(pPos.x - BANK_POS.x, pPos.z - (BANK_POS.z + 12.5)) < 6 ? 'block' : 'none';
 
-        // Next Zombie Wave check
         if (zombies.length === 0) {
-          if (waveDelay <= 0) {
-            waveDelay = 3.5;
-            wave++;
-            health = 100;
-            cash += 15000;
-            hpEl.textContent = '100 HP';
-            cashEl.textContent = '$' + cash.toLocaleString();
-            showMsg(`✅ Wave cleared! +$15,000 • Wave ${wave} soon...`);
-          } else {
-            waveDelay -= dt;
-            if (waveDelay <= 0) spawnZombieWave(wave);
-          }
+          if (waveDelay <= 0) { waveDelay = 3.5; wave++; health = getMaxHp(); cash += 15000; hpEl.textContent = `${health} HP`; cashEl.textContent = '$' + cash.toLocaleString(); showMsg(`✅ Wave cleared! +$15,000 • Wave ${wave} soon...`); }
+          else { waveDelay -= dt; if (waveDelay <= 0) spawnZombieWave(wave); }
         }
 
-        // Zombie AI
         for (const z of zombies) {
           const d = z.mesh.position.distanceTo(pPos);
           const ang = Math.atan2(z.mesh.position.x - pPos.x, z.mesh.position.z - pPos.z);
-          z.mesh.rotation.y = ang;
-          animateLegs(z.mesh, d > 1.8, dt);
-          if (d > 1.8) {
-            z.mesh.position.x -= Math.sin(ang) * z.speed * dt;
-            z.mesh.position.z -= Math.cos(ang) * z.speed * dt;
-          }
+          z.mesh.rotation.y = ang; animateLegs(z.mesh, d > 1.8, dt);
+          if (d > 1.8 && mode !== 'jet') { z.mesh.position.x -= Math.sin(ang) * z.speed * dt; z.mesh.position.z -= Math.cos(ang) * z.speed * dt; }
           if (z.biteCd > 0) z.biteCd -= dt;
-          if (d < 2.3 && z.biteCd <= 0) {
-            health = Math.max(0, health - 8);
-            hpEl.textContent = `${health} HP`;
-            z.biteCd = 1.0;
-          }
+          if (d < 2.3 && z.biteCd <= 0 && mode !== 'jet') { health = Math.max(0, health - 8); hpEl.textContent = `${health} HP`; z.biteCd = 1.0; }
         }
 
-        // Terrorists AI
         for (const t of terrorists) {
-          let targetPos = null;
-          const dPlayer = t.mesh.position.distanceTo(pPos);
+          let targetPos = null; const dPlayer = t.mesh.position.distanceTo(pPos);
           if (dPlayer < 34) targetPos = pPos;
-          for (const po of policeOfficers) {
-            const dPo = t.mesh.position.distanceTo(po.mesh.position);
-            if (dPo < 28 && (!targetPos || dPo < dPlayer)) targetPos = po.mesh.position;
-          }
+          for (const po of policeOfficers) { const dPo = t.mesh.position.distanceTo(po.mesh.position); if (dPo < 28 && (!targetPos || dPo < dPlayer)) targetPos = po.mesh.position; }
           if (targetPos) {
-            const d = t.mesh.position.distanceTo(targetPos);
-            const ang = Math.atan2(t.mesh.position.x - targetPos.x, t.mesh.position.z - targetPos.z);
-            t.mesh.rotation.y = ang;
-            animateLegs(t.mesh, d > 11, dt);
-            if (d > 11) {
-              t.mesh.position.x -= Math.sin(ang) * 2.6 * dt;
-              t.mesh.position.z -= Math.cos(ang) * 2.6 * dt;
-            }
-            t.shootCd -= dt;
-            if (t.shootCd <= 0) {
-              shoot(t.mesh.position, ang, 'terrorist');
-              t.shootCd = 2.0 + Math.random() * 1.4;
-            }
-          } else {
-            animateLegs(t.mesh, false, dt);
-          }
+            const d = t.mesh.position.distanceTo(targetPos), ang = Math.atan2(t.mesh.position.x - targetPos.x, t.mesh.position.z - targetPos.z);
+            t.mesh.rotation.y = ang; animateLegs(t.mesh, d > 11, dt);
+            if (d > 11) { t.mesh.position.x -= Math.sin(ang) * 2.6 * dt; t.mesh.position.z -= Math.cos(ang) * 2.6 * dt; }
+            t.shootCd -= dt; if (t.shootCd <= 0) { shoot(t.mesh.position, ang, 'terrorist'); t.shootCd = 2.0 + Math.random() * 1.4; }
+          } else animateLegs(t.mesh, false, dt);
         }
 
-        // Police Officers AI
         for (const po of policeOfficers) {
-          let nearestThreat = null;
-          let nearestDist = 34;
-          for (const z of zombies) {
-            const d = po.mesh.position.distanceTo(z.mesh.position);
-            if (d < nearestDist) { nearestDist = d; nearestThreat = z.mesh.position; }
-          }
-          for (const t of terrorists) {
-            const d = po.mesh.position.distanceTo(t.mesh.position);
-            if (d < nearestDist) { nearestDist = d; nearestThreat = t.mesh.position; }
-          }
-
-          const dPlayer = po.mesh.position.distanceTo(pPos);
-          const hostileToPlayer = (po.alerted || wanted > 0) && dPlayer < 34;
-
+          let nearestThreat = null, nearestDist = 34;
+          for (const z of zombies) { const d = po.mesh.position.distanceTo(z.mesh.position); if (d < nearestDist) { nearestDist = d; nearestThreat = z.mesh.position; } }
+          for (const t of terrorists) { const d = po.mesh.position.distanceTo(t.mesh.position); if (d < nearestDist) { nearestDist = d; nearestThreat = t.mesh.position; } }
+          const dPlayer = po.mesh.position.distanceTo(pPos), hostileToPlayer = (po.alerted || wanted > 0) && dPlayer < 34;
           if (nearestThreat) {
             const ang = Math.atan2(po.mesh.position.x - nearestThreat.x, po.mesh.position.z - nearestThreat.z);
-            po.mesh.rotation.y = ang;
-            animateLegs(po.mesh, nearestDist > 10, dt);
-            if (nearestDist > 10) {
-              po.mesh.position.x -= Math.sin(ang) * 3.0 * dt;
-              po.mesh.position.z -= Math.cos(ang) * 3.0 * dt;
-            }
-            po.shootCd -= dt;
-            if (po.shootCd <= 0) {
-              shoot(po.mesh.position, ang, 'police');
-              po.shootCd = 1.6 + Math.random() * 1.1;
-            }
+            po.mesh.rotation.y = ang; animateLegs(po.mesh, nearestDist > 10, dt);
+            if (nearestDist > 10) { po.mesh.position.x -= Math.sin(ang) * 3.0 * dt; po.mesh.position.z -= Math.cos(ang) * 3.0 * dt; }
+            po.shootCd -= dt; if (po.shootCd <= 0) { shoot(po.mesh.position, ang, 'police'); po.shootCd = 1.6 + Math.random() * 1.1; }
           } else if (hostileToPlayer) {
             const ang = Math.atan2(po.mesh.position.x - pPos.x, po.mesh.position.z - pPos.z);
-            po.mesh.rotation.y = ang;
-            animateLegs(po.mesh, dPlayer > 11, dt);
-            if (dPlayer > 11) {
-              po.mesh.position.x -= Math.sin(ang) * 3.2 * dt;
-              po.mesh.position.z -= Math.cos(ang) * 3.2 * dt;
-            }
-            po.shootCd -= dt;
-            if (po.shootCd <= 0) {
-              shoot(po.mesh.position, ang, 'police');
-              po.shootCd = 1.5 + Math.random() * 1.0;
-            }
-          } else {
-            animateLegs(po.mesh, false, dt);
-          }
+            po.mesh.rotation.y = ang; animateLegs(po.mesh, dPlayer > 11, dt);
+            if (dPlayer > 11) { po.mesh.position.x -= Math.sin(ang) * 3.2 * dt; po.mesh.position.z -= Math.cos(ang) * 3.2 * dt; }
+            po.shootCd -= dt; if (po.shootCd <= 0) { shoot(po.mesh.position, ang, 'police'); po.shootCd = 1.5 + Math.random() * 1.0; }
+          } else animateLegs(po.mesh, false, dt);
         }
 
-        // Bullets
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
-          b.mesh.position.x += b.vx * dt;
-          b.mesh.position.z += b.vz * dt;
-          b.life -= dt;
-
+          b.mesh.position.x += b.vx * dt; b.mesh.position.z += b.vz * dt; b.life -= dt;
           let remove = b.life <= 0 || hitsBuilding(b.mesh.position.x, b.mesh.position.z, 1.2);
-
           if (!remove && b.faction === 'player') {
             for (let zi = zombies.length - 1; zi >= 0; zi--) {
               const z = zombies[zi];
-              if (z.mesh.position.distanceTo(b.mesh.position) < 1.9) {
-                z.hp -= b.dmg;
-                remove = true;
-                if (z.hp <= 0) {
-                  scene.remove(z.mesh);
-                  zombies.splice(zi, 1);
-                  koCount++; cash += 1000;
-                  cashEl.textContent = '$' + cash.toLocaleString();
-                  updateStatusHUD();
-                }
+              if (Math.hypot(z.mesh.position.x - b.mesh.position.x, z.mesh.position.z - b.mesh.position.z) < 2.3) {
+                z.hp -= b.dmg; remove = true;
+                if (z.hp <= 0) { scene.remove(z.mesh); zombies.splice(zi, 1); koCount++; cash += 1000; cashEl.textContent = '$' + cash.toLocaleString(); updateStatusHUD(); }
                 break;
               }
             }
             if (!remove) {
               for (const t of terrorists) {
-                if (t.mesh.position.distanceTo(b.mesh.position) < 1.8) {
-                  t.hp -= b.dmg;
-                  remove = true;
-                  if (t.hp <= 0) {
-                    koCount++; cash += 2500;
-                    cashEl.textContent = '$' + cash.toLocaleString();
-                    updateStatusHUD();
-                    showMsg('Terrorist down! +$2,500');
-                    t.hp = 3;
-                    t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
-                  }
+                if (Math.hypot(t.mesh.position.x - b.mesh.position.x, t.mesh.position.z - b.mesh.position.z) < 2.1) {
+                  t.hp -= b.dmg; remove = true;
+                  if (t.hp <= 0) { koCount++; cash += 2500; cashEl.textContent = '$' + cash.toLocaleString(); updateStatusHUD(); showMsg('Terrorist down! +$2,500'); t.hp = 3; t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16); }
                   break;
                 }
               }
             }
             if (!remove) {
               for (const po of policeOfficers) {
-                if (po.mesh.position.distanceTo(b.mesh.position) < 1.8) {
-                  po.hp -= b.dmg;
-                  po.alerted = true;
-                  wanted = Math.min(5, wanted + 1);
-                  updateStatusHUD();
-                  remove = true;
-                  if (po.hp <= 0) {
-                    koCount++; cash += 1500;
-                    cashEl.textContent = '$' + cash.toLocaleString();
-                    updateStatusHUD();
-                    showMsg('Officer down! +$1,500 • ★WANTED');
-                    po.hp = 4; po.alerted = false;
-                    po.mesh.position.set(po.homeX + (Math.random() - 0.5) * 12, 0, po.homeZ + (Math.random() - 0.5) * 12);
-                  }
+                if (Math.hypot(po.mesh.position.x - b.mesh.position.x, po.mesh.position.z - b.mesh.position.z) < 2.1) {
+                  po.hp -= b.dmg; po.alerted = true; wanted = Math.min(5, wanted + 1); updateStatusHUD(); remove = true;
+                  if (po.hp <= 0) { koCount++; cash += 1500; cashEl.textContent = '$' + cash.toLocaleString(); updateStatusHUD(); showMsg('Officer down! +$1,500 • ★WANTED'); po.hp = 4; po.alerted = false; po.mesh.position.set(po.homeX + (Math.random() - 0.5) * 12, 0, po.homeZ + (Math.random() - 0.5) * 12); }
                   break;
                 }
               }
             }
-          } else if (!remove && b.faction === 'police') {
-            for (let zi = zombies.length - 1; zi >= 0; zi--) {
+          } else if (!remove && mode !== 'jet') {
+            for (let zi = zombies.length - 1; zi >= 0 && b.faction === 'police'; zi--) {
               const z = zombies[zi];
-              if (z.mesh.position.distanceTo(b.mesh.position) < 1.8) {
-                z.hp -= 1; remove = true;
-                if (z.hp <= 0) {
-                  scene.remove(z.mesh);
-                  zombies.splice(zi, 1);
-                  updateStatusHUD();
-                }
-                break;
-              }
+              if (z.mesh.position.distanceTo(b.mesh.position) < 1.8) { z.hp -= 1; remove = true; if (z.hp <= 0) { scene.remove(z.mesh); zombies.splice(zi, 1); updateStatusHUD(); } break; }
             }
-            if (!remove) {
-              for (const t of terrorists) {
-                if (t.mesh.position.distanceTo(b.mesh.position) < 1.7) {
-                  t.hp -= 1; remove = true;
-                  if (t.hp <= 0) {
-                    t.hp = 3;
-                    t.mesh.position.set(t.homeX + (Math.random() - 0.5) * 16, 0, t.homeZ + (Math.random() - 0.5) * 16);
-                  }
-                  break;
-                }
-              }
-            }
-            if (!remove && pPos.distanceTo(b.mesh.position) < 1.8) {
-              health = Math.max(0, health - 5);
-              hpEl.textContent = `${health} HP`;
-              remove = true;
-            }
-          } else if (!remove && b.faction === 'terrorist') {
-            for (const po of policeOfficers) {
-              if (po.mesh.position.distanceTo(b.mesh.position) < 1.7) {
-                po.hp -= 1; remove = true;
-                if (po.hp <= 0) {
-                  po.hp = 4; po.alerted = false;
-                  po.mesh.position.set(po.homeX + (Math.random() - 0.5) * 12, 0, po.homeZ + (Math.random() - 0.5) * 12);
-                }
-                break;
-              }
-            }
-            if (!remove && pPos.distanceTo(b.mesh.position) < 1.8) {
-              health = Math.max(0, health - 5);
-              hpEl.textContent = `${health} HP`;
-              remove = true;
-            }
+            if (!remove && pPos.distanceTo(b.mesh.position) < 1.8) { health = Math.max(0, health - 5); hpEl.textContent = `${health} HP`; remove = true; }
           }
 
           if (health <= 0) {
-            health = 100; wanted = 0;
-            hpEl.textContent = '100 HP';
-            updateStatusHUD();
-            playerCar.position.set(0, 0, 0);
-            inCar = true; avatar.visible = false;
-            toggleCarBtn.textContent = 'FOOT';
-            policeOfficers.forEach(po => po.alerted = false);
-            showMsg('Respawned at city center!');
+            health = getMaxHp(); wanted = 0; hpEl.textContent = `${health} HP`; updateStatusHUD();
+            playerCar.position.set(0, 0, 0); mode = 'car'; avatar.visible = false; toggleCarBtn.textContent = 'FOOT';
+            policeOfficers.forEach(po => po.alerted = false); showMsg('Respawned at city center!');
           }
-
-          if (remove) {
-            scene.remove(b.mesh);
-            bullets.splice(i, 1);
-          }
+          if (remove) { scene.remove(b.mesh); bullets.splice(i, 1); }
         }
       }
 
       renderer.render(scene, camera);
     }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
     animate();
   </script>
 </body>
